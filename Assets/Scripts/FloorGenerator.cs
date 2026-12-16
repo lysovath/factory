@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using UnityEditor.VersionControl;
 using UnityEngine;
+using UnityEngine.Tilemaps;
+
 
 public class FloorGenerator : MonoBehaviour
 {
@@ -23,7 +26,7 @@ public class FloorGenerator : MonoBehaviour
     void InitFloor()
     {
         double diagonalLength = Math.Sqrt(width*width + height*height);
-        Vector3 tilePosition = new Vector3(0, (float)diagonalLength/2, 0);
+        Vector3 tilePosition = new Vector3(0, (float)diagonalLength/2, 1000);
 
 
         for(int i = 0; i < height ; i++)
