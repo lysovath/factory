@@ -4,181 +4,188 @@
     <ui:VisualElement name="ui-root" class="root-container" picking-mode="Ignore">
 
         <!-- =========================================================
-             1. MAIN HUD (ACTIVE IMMEDIATELY ON LAUNCH — HAY DAY STYLE)
+             1. MAIN HUD (SAGE-WORKS PIXEL CRAFT)
              ========================================================= -->
         <ui:VisualElement name="hud-layer" class="hud-layer" picking-mode="Ignore">
 
-            <!-- Top-Left: Cambodian Riel Balance & Factory Name -->
+            <!-- Top-Left: Riveted Sage-Iron Riel Ledger -->
             <ui:VisualElement class="hud-top-left" picking-mode="Ignore">
-                <ui:VisualElement name="currency-pill" class="currency-pill">
-                    <ui:VisualElement class="riel-coin-badge">
-                        <ui:Label text="៛" class="riel-coin-symbol" />
-                    </ui:VisualElement>
-                    <ui:Label name="hud-balance-label" text="10,000 ៛" class="currency-value" />
-                    <ui:Label name="hud-rate-label" text="+0 ៛/s" class="currency-rate" />
-                </ui:VisualElement>
-
-                <ui:VisualElement class="world-pill">
-                    <ui:VisualElement class="live-dot" />
-                    <ui:Label name="hud-world-name" text="RongJak Valley #1" class="world-pill-text" />
+                <ui:VisualElement name="currency-pill" class="hud-ledger">
+                    <ui:VisualElement class="icon-24 icon-coin" picking-mode="Ignore" />
+                    <ui:Label name="hud-balance-label" text="10,000 ៛" class="ledger-value" />
+                    <ui:VisualElement class="ledger-sep" picking-mode="Ignore" />
+                    <ui:Label name="hud-rate-label" text="+0 ៛/s" class="ledger-rate" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- Top-Right: Audio Mute, Controls Help, Pause [ESC] -->
+            <!-- Top-Right: Sound, Settings, Pause Pixel Buttons -->
             <ui:VisualElement class="hud-top-right" picking-mode="Ignore">
-                <ui:Button name="btn-hud-audio" text="♪" class="hud-square-btn" tooltip="Mute / Unmute Audio" />
-                <ui:Button name="btn-hud-help" text="?" class="hud-square-btn" tooltip="Settings &amp; Controls" />
-                <ui:Button name="btn-hud-pause" class="hud-pause-btn">
-                    <ui:Label text="PAUSE" class="hud-pause-label" picking-mode="Ignore" />
-                    <ui:Label text="ESC" class="keycap" picking-mode="Ignore" />
+                <ui:Button name="btn-hud-audio" class="hud-icon-btn" tooltip="Mute / Unmute">
+                    <ui:VisualElement name="icon-hud-audio" class="icon-22 icon-sound-on" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="btn-hud-help" class="hud-icon-btn" tooltip="Settings &amp; Controls">
+                    <ui:VisualElement class="icon-22 icon-gear" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="btn-hud-pause" class="hud-icon-btn hud-icon-btn-last" tooltip="Pause [ESC]">
+                    <ui:VisualElement class="icon-22 icon-pause" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
 
-            <!-- Bottom-Left: WASD Camera Hint -->
-            <ui:VisualElement class="hud-cam-hint" picking-mode="Ignore">
-                <ui:Label text="WASD" class="keycap" />
-                <ui:Label text="Move Camera" class="hint-text" />
-            </ui:VisualElement>
-
-            <!-- Bottom-Center: Main Action Dock -->
+            <!-- Bottom-Center: Hover Tooltip + Placement Strip + Pixel Quick-Build Hotbar -->
             <ui:VisualElement name="hud-dock-wrap" class="hud-dock-wrap" picking-mode="Ignore">
-                <ui:VisualElement name="hud-dock" class="hud-dock">
-                    <ui:Button name="btn-open-shop" class="btn btn-action btn-sm">
-                        <ui:Label text="BUILD SHOP" class="btn-label-dark" picking-mode="Ignore" />
-                        <ui:Label text="B" class="keycap" picking-mode="Ignore" />
-                    </ui:Button>
 
-                    <ui:Button name="btn-tool-move" class="dock-tool-btn">
-                        <ui:Label text="Move" class="dock-tool-label" picking-mode="Ignore" />
-                        <ui:Label text="M" class="keycap" picking-mode="Ignore" />
-                    </ui:Button>
+                <!-- Contextual Hover Tooltip (auto-shown when hovering a hotbar slot or tool) -->
+                <ui:VisualElement name="hotbar-tooltip" class="hotbar-tooltip hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="tooltip-top-row" picking-mode="Ignore">
+                        <ui:Label name="tooltip-title" text="Stone Furnace" class="tooltip-title" picking-mode="Ignore" />
+                        <ui:Label name="tooltip-cost" text="1,200 ៛" class="tooltip-cost" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="tooltip-desc" text="Smelts raw ore into metal bars." class="tooltip-desc" picking-mode="Ignore" />
+                </ui:VisualElement>
 
-                    <ui:Button name="btn-tool-rotate" class="dock-tool-btn">
-                        <ui:Label text="Rotate" class="dock-tool-label" picking-mode="Ignore" />
+                <!-- Active Placement Banner (floats above hotbar so [1-5] quick-swap still works!) -->
+                <ui:VisualElement name="placement-bar" class="placement-bar hidden">
+                    <ui:VisualElement name="placement-icon" class="placement-icon" picking-mode="Ignore" />
+                    <ui:VisualElement class="placement-info" picking-mode="Ignore">
+                        <ui:Label name="placement-title" text="STONE FURNACE" class="placement-title" picking-mode="Ignore" />
+                        <ui:Label name="placement-sub" text="1,200 ៛  •  Facing: East" class="placement-sub" picking-mode="Ignore" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="placement-hints" picking-mode="Ignore">
+                        <ui:Label text="LMB" class="keycap" picking-mode="Ignore" />
+                        <ui:Label text="Place" class="placement-hint-lbl" picking-mode="Ignore" />
                         <ui:Label text="R" class="keycap" picking-mode="Ignore" />
-                    </ui:Button>
+                        <ui:Label text="Rotate" class="placement-hint-lbl" picking-mode="Ignore" />
+                        <ui:Label text="RMB" class="keycap" picking-mode="Ignore" />
+                        <ui:Label text="Cancel" class="placement-hint-lbl" picking-mode="Ignore" />
+                    </ui:VisualElement>
 
-                    <ui:Button name="btn-tool-delete" class="dock-tool-btn dock-tool-del">
-                        <ui:Label text="Delete" class="dock-tool-label" picking-mode="Ignore" />
-                        <ui:Label text="DEL" class="keycap" picking-mode="Ignore" />
+                    <ui:Button name="btn-cancel-placement" class="mini-close-btn" tooltip="Cancel [RMB / ESC]">
+                        <ui:VisualElement class="icon-14 icon-close" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
 
-                <!-- Placement Mode Floating Bar (replaces Action Dock while placing a building) -->
-                <ui:VisualElement name="placement-bar" class="placement-bar hidden">
-                    <ui:VisualElement class="placement-chip">
-                        <ui:VisualElement name="placement-icon" class="placement-icon" />
-                        <ui:VisualElement>
-                            <ui:Label name="placement-title" text="PLACING: FURNACE" class="placement-title" />
-                            <ui:Label name="placement-sub" text="Cost: 1,200 ៛ • Facing: East" class="placement-sub" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+                <!-- Main Timber & Riveted-Iron Hotbar -->
+                <ui:VisualElement name="hud-dock" class="hud-hotbar">
+                    <!-- Building Quick-Slots [1..5] populated dynamically from BuildingCatalog -->
+                    <ui:VisualElement name="hotbar-slots" class="hotbar-slots-row" />
 
-                    <ui:VisualElement class="placement-hint">
-                        <ui:Label text="LMB" class="keycap" />
-                        <ui:Label text="Place" class="placement-hint-text" />
-                    </ui:VisualElement>
+                    <ui:VisualElement class="hotbar-divider" picking-mode="Ignore" />
 
-                    <ui:VisualElement class="placement-hint">
-                        <ui:Label text="R" class="keycap" />
-                        <ui:Label text="Rotate 90°" class="placement-hint-text" />
-                    </ui:VisualElement>
+                    <!-- Compact Workshop Tools -->
+                    <ui:VisualElement class="hotbar-tools-row">
+                        <ui:Button name="btn-open-shop" class="tool-slot" tooltip="Build Catalog [B]">
+                            <ui:Label text="B" class="slot-hotkey" picking-mode="Ignore" />
+                            <ui:VisualElement class="icon-22 icon-blueprint tool-slot-icon" picking-mode="Ignore" />
+                            <ui:Label text="SHOP" class="tool-slot-lbl" picking-mode="Ignore" />
+                        </ui:Button>
 
-                    <ui:Button name="btn-cancel-placement" class="btn btn-ghost btn-sm">
-                        <ui:Label text="RMB / ESC" class="keycap" style="margin-right: 6px;" picking-mode="Ignore" />
-                        <ui:Label text="Cancel" style="color: #F7F3EA; font-size: 12px;" picking-mode="Ignore" />
-                    </ui:Button>
+                        <ui:Button name="btn-tool-move" class="tool-slot" tooltip="Move Building [M]">
+                            <ui:Label text="M" class="slot-hotkey" picking-mode="Ignore" />
+                            <ui:VisualElement class="icon-22 icon-move tool-slot-icon" picking-mode="Ignore" />
+                            <ui:Label text="MOVE" class="tool-slot-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+
+                        <ui:Button name="btn-tool-rotate" class="tool-slot" tooltip="Rotate 90° [R]">
+                            <ui:Label text="R" class="slot-hotkey" picking-mode="Ignore" />
+                            <ui:VisualElement class="icon-22 icon-rotate tool-slot-icon" picking-mode="Ignore" />
+                            <ui:Label text="TURN" class="tool-slot-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+
+                        <ui:Button name="btn-tool-delete" class="tool-slot tool-slot-last" tooltip="Delete — 50% Riel Refund [DEL]">
+                            <ui:Label text="DEL" class="slot-hotkey" picking-mode="Ignore" />
+                            <ui:VisualElement class="icon-22 icon-delete tool-slot-icon" picking-mode="Ignore" />
+                            <ui:Label text="DEL" class="tool-slot-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- Bottom-Right: Zoom Controls -->
+            <!-- Bottom-Right: Compact Pixel Zoom Control -->
             <ui:VisualElement class="hud-zoom">
-                <ui:Button name="btn-zoom-out" text="−" class="zoom-btn" />
+                <ui:Button name="btn-zoom-out" class="zoom-btn" tooltip="Zoom Out">
+                    <ui:VisualElement class="icon-14 icon-minus" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:Label name="hud-zoom-label" text="100%" class="zoom-label" />
-                <ui:Button name="btn-zoom-in" text="+" class="zoom-btn" />
+                <ui:Button name="btn-zoom-in" class="zoom-btn" tooltip="Zoom In">
+                    <ui:VisualElement class="icon-14 icon-plus" picking-mode="Ignore" />
+                </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- =========================================================
-             2. BUILDING SHOP POPUP (B / BUILD SHOP)
+             2. BUILDING CATALOG MODAL ([B])
              ========================================================= -->
         <ui:VisualElement name="shop-modal-backdrop" class="modal-backdrop hidden">
-            <ui:VisualElement class="ui-panel shop-modal">
+            <ui:VisualElement class="wood-panel shop-modal">
                 <ui:VisualElement class="modal-header">
-                    <ui:VisualElement>
-                        <ui:Label text="BUILDING SHOP" class="modal-title" />
-                        <ui:Label text="Select a Mythryl Pixel Factory machine to place on your RongJak grid" class="modal-subtitle" />
-                    </ui:VisualElement>
-
-                    <ui:VisualElement style="flex-direction: row; align-items: center;">
-                        <ui:VisualElement class="currency-pill" style="margin-right: 12px;">
-                            <ui:VisualElement class="riel-coin-badge">
-                                <ui:Label text="៛" class="riel-coin-symbol" />
-                            </ui:VisualElement>
-                            <ui:Label name="shop-balance-label" text="10,000 ៛" class="currency-value" style="margin-right: 0;" />
+                    <ui:Label text="BUILD CATALOG" class="modal-title" />
+                    <ui:VisualElement class="header-right">
+                        <ui:VisualElement class="mini-ledger">
+                            <ui:VisualElement class="icon-18 icon-coin" picking-mode="Ignore" />
+                            <ui:Label name="shop-balance-label" text="10,000 ៛" class="mini-ledger-value" />
                         </ui:VisualElement>
-                        <ui:Button name="btn-close-shop" text="✕  ESC" class="btn btn-ghost btn-sm" />
+                        <ui:Button name="btn-close-shop" class="modal-close-btn" tooltip="Close [ESC]">
+                            <ui:VisualElement class="icon-16 icon-close" picking-mode="Ignore" />
+                        </ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
                 <!-- Category Filter Tabs -->
                 <ui:VisualElement name="shop-tabs-row" class="tabs-row">
-                    <ui:Button name="tab-all" text="All Buildings" class="tab-btn tab-btn-active" />
-                    <ui:Button name="tab-extraction" text="Extraction" class="tab-btn" />
-                    <ui:Button name="tab-transport" text="Transport" class="tab-btn" />
-                    <ui:Button name="tab-processing" text="Processing" class="tab-btn" />
-                    <ui:Button name="tab-selling" text="Selling" class="tab-btn" />
+                    <ui:Button name="tab-all" text="ALL" class="tab-btn tab-btn-active" />
+                    <ui:Button name="tab-extraction" text="MINING" class="tab-btn" />
+                    <ui:Button name="tab-transport" text="BELTS" class="tab-btn" />
+                    <ui:Button name="tab-processing" text="SMELTING" class="tab-btn" />
+                    <ui:Button name="tab-selling" text="SELLING" class="tab-btn" />
                 </ui:VisualElement>
 
-                <!-- Populated dynamically in C# with Mythryl Studio Sprites -->
+                <!-- Populated dynamically in C# with Mythryl Pixel Sprites -->
                 <ui:VisualElement name="shop-cards-container" class="shop-cards-row" />
 
-                <ui:VisualElement class="shop-tip-bar">
-                    <ui:Label text="TIP" class="keycap" />
-                    <ui:Label text="Press [R] to rotate before placing • Deleting any building refunds 50% of its Riel cost." class="shop-tip-text" />
+                <ui:VisualElement class="inset-bar">
+                    <ui:Label text="1-5" class="keycap" />
+                    <ui:Label text="Quick-select from hotbar  •" class="tip-text" />
+                    <ui:Label text="R" class="keycap" />
+                    <ui:Label text="Rotate 90°  •  Delete refunds 50% Riel" class="tip-text" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- =========================================================
-             3. PAUSE & ACCOUNT MENU (ESC — CONTINUOUS PLAY, NO NEW SANDBOX)
+             3. PAUSE MENU ([ESC] — CONTINUOUS PLAY, NO NEW SANDBOX)
              ========================================================= -->
         <ui:VisualElement name="pause-modal-backdrop" class="modal-backdrop hidden">
-            <ui:VisualElement class="ui-panel pause-modal">
-                <ui:VisualElement class="logo-plate">
+            <ui:VisualElement class="wood-panel pause-modal">
+                <ui:VisualElement class="title-plaque">
                     <ui:Label text="RONGJAK" class="logo-word" />
-                    <ui:Label text="រោងចក្រ  •  BUILD • SMELT • EXPAND" class="logo-sub" />
-                </ui:VisualElement>
-
-                <ui:VisualElement class="account-strip">
-                    <ui:Label name="pause-account-label" text="Account: Player 1 (Auto-Saved)" style="font-size: 12px; color: #EAE4F7;" />
-                    <ui:Label text="CONTINUOUS" class="currency-rate" />
+                    <ui:Label text="រោងចក្រ" class="logo-sub" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="stats-row">
                     <ui:VisualElement class="stat-tile">
                         <ui:Label text="MACHINES" class="stat-k" />
-                        <ui:Label name="pause-stat-machines" text="0 Active" class="stat-v" />
+                        <ui:Label name="pause-stat-machines" text="0" class="stat-v" />
                     </ui:VisualElement>
                     <ui:VisualElement class="stat-tile">
-                        <ui:Label text="BALANCE" class="stat-k" />
-                        <ui:Label name="pause-stat-balance" text="10,000 ៛" class="stat-v" style="color: #F5B83D;" />
+                        <ui:Label text="RIEL" class="stat-k" />
+                        <ui:Label name="pause-stat-balance" text="10,000 ៛" class="stat-v stat-v-gold" />
                     </ui:VisualElement>
                     <ui:VisualElement class="stat-tile stat-tile-last">
-                        <ui:Label text="PLAYTIME" class="stat-k" />
+                        <ui:Label text="TIME" class="stat-k" />
                         <ui:Label name="pause-stat-time" text="00:00:00" class="stat-v" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <!-- Account switch info box (shown when user clicks Switch Account) -->
-                <ui:VisualElement name="account-notice-box" class="account-notice-box hidden">
-                    <ui:Label text="Your RongJak saves automatically so you can play forever. To start over, switch or create another account (coming in Phase 2)." class="account-notice-text" />
+                <!-- Account switch notice (toggled by Switch Account) -->
+                <ui:VisualElement name="account-notice-box" class="notice-box hidden">
+                    <ui:Label text="Factory progress saves to your account automatically. Multi-account switching is coming in Phase 2." class="notice-text" />
                 </ui:VisualElement>
 
-                <ui:Button name="btn-pause-resume" text="RESUME GAME  [ESC]" class="btn btn-primary btn-full" />
-                <ui:Button name="btn-pause-settings" text="SETTINGS &amp; CONTROLS" class="btn btn-dark btn-full" />
-                <ui:Button name="btn-pause-account" text="SWITCH / NEW ACCOUNT" class="btn btn-action btn-full" />
-                <ui:Button name="btn-pause-quit" text="QUIT TO DESKTOP" class="btn btn-ghost btn-full" style="margin-bottom: 0;" />
+                <ui:Button name="btn-pause-resume" text="RESUME" class="px-btn px-btn-moss px-btn-full" />
+                <ui:Button name="btn-pause-settings" text="SETTINGS &amp; CONTROLS" class="px-btn px-btn-iron px-btn-full" />
+                <ui:Button name="btn-pause-account" text="SWITCH ACCOUNT" class="px-btn px-btn-wood px-btn-full" />
+                <ui:Button name="btn-pause-quit" text="QUIT GAME" class="px-btn px-btn-danger px-btn-full px-btn-last" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -186,15 +193,17 @@
              4. SETTINGS & CONTROLS MODAL
              ========================================================= -->
         <ui:VisualElement name="settings-modal-backdrop" class="modal-backdrop hidden">
-            <ui:VisualElement class="ui-panel settings-modal">
+            <ui:VisualElement class="wood-panel settings-modal">
                 <ui:VisualElement class="modal-header">
                     <ui:Label text="SETTINGS &amp; CONTROLS" class="modal-title" />
-                    <ui:Button name="btn-close-settings" text="BACK  [ESC]" class="btn btn-ghost btn-sm" />
+                    <ui:Button name="btn-close-settings" class="modal-close-btn" tooltip="Back [ESC]">
+                        <ui:VisualElement class="icon-16 icon-close" picking-mode="Ignore" />
+                    </ui:Button>
                 </ui:VisualElement>
 
                 <ui:VisualElement class="settings-cols">
                     <!-- Audio & Display -->
-                    <ui:VisualElement class="settings-col-left">
+                    <ui:VisualElement class="inset-panel settings-col-left">
                         <ui:Label text="AUDIO" class="section-heading" />
 
                         <ui:VisualElement class="slider-field">
@@ -207,7 +216,7 @@
 
                         <ui:VisualElement class="slider-field">
                             <ui:VisualElement class="slider-header">
-                                <ui:Label text="Music — Chill Techno BGM" class="slider-label" />
+                                <ui:Label text="Music (BGM)" class="slider-label" />
                                 <ui:Label name="lbl-vol-bgm" text="70%" class="slider-pct" />
                             </ui:VisualElement>
                             <ui:Slider name="slider-vol-bgm" low-value="0" high-value="100" value="70" />
@@ -215,61 +224,65 @@
 
                         <ui:VisualElement class="slider-field">
                             <ui:VisualElement class="slider-header">
-                                <ui:Label text="Machine &amp; Belt SFX" class="slider-label" />
+                                <ui:Label text="Machine SFX" class="slider-label" />
                                 <ui:Label name="lbl-vol-sfx" text="80%" class="slider-pct" />
                             </ui:VisualElement>
                             <ui:Slider name="slider-vol-sfx" low-value="0" high-value="100" value="80" />
                         </ui:VisualElement>
 
-                        <ui:Label text="WINDOWS DISPLAY" class="section-heading" style="margin-top: 8px;" />
+                        <ui:Label text="DISPLAY" class="section-heading section-heading-gap" />
                         <ui:VisualElement class="setting-row">
-                            <ui:Label text="Display Mode" class="slider-label" />
-                            <ui:Button name="btn-toggle-fullscreen" text="Borderless Fullscreen" class="btn btn-dark btn-sm" />
+                            <ui:Label text="Window Mode" class="slider-label" />
+                            <ui:Button name="btn-toggle-fullscreen" text="Borderless" class="px-btn px-btn-iron px-btn-sm" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="setting-row">
-                            <ui:Label text="Show Grid Lines" class="slider-label" />
-                            <ui:Button name="btn-toggle-grid" text="ALWAYS ON" class="btn btn-primary btn-sm" />
+                        <ui:VisualElement class="setting-row setting-row-last">
+                            <ui:Label text="Grid Overlay" class="slider-label" />
+                            <ui:Button name="btn-toggle-grid" text="ON" class="px-btn px-btn-moss px-btn-sm" />
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <!-- GDD Keyboard & Mouse Controls Reference -->
-                    <ui:VisualElement class="settings-col-right">
-                        <ui:Label text="CONTROLS (WINDOWS KEYBOARD &amp; MOUSE)" class="section-heading" />
+                    <!-- Controls Reference -->
+                    <ui:VisualElement class="inset-panel settings-col-right">
+                        <ui:Label text="CONTROLS" class="section-heading" />
 
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Move camera across map" class="control-desc" />
-                            <ui:Label text="W A S D / Arrows" class="keycap" />
+                            <ui:Label text="Pan camera" class="control-desc" />
+                            <ui:Label text="WASD / Arrows" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Select building / confirm place" class="control-desc" />
-                            <ui:Label text="Left Click (LMB)" class="keycap" />
+                            <ui:Label text="Quick-select building" class="control-desc" />
+                            <ui:Label text="1 - 5" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Cancel building placement" class="control-desc" />
-                            <ui:Label text="Right Click (RMB)" class="keycap" />
+                            <ui:Label text="Open build catalog" class="control-desc" />
+                            <ui:Label text="B" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Rotate building (90°)" class="control-desc" />
+                            <ui:Label text="Place / select" class="control-desc" />
+                            <ui:Label text="Left Click" class="keycap" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="control-row">
+                            <ui:Label text="Cancel placement" class="control-desc" />
+                            <ui:Label text="Right Click" class="keycap" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="control-row">
+                            <ui:Label text="Rotate 90°" class="control-desc" />
                             <ui:Label text="R" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Remove building (50% refund)" class="control-desc" />
+                            <ui:Label text="Delete (50% refund)" class="control-desc" />
                             <ui:Label text="Delete" class="keycap" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="control-row">
-                            <ui:Label text="Cancel or open pause menu" class="control-desc" />
-                            <ui:Label text="Esc" class="keycap" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="control-row" style="margin-bottom: 0;">
-                            <ui:Label text="Zoom camera in / out" class="control-desc" />
-                            <ui:Label text="Mouse Scroll" class="keycap" />
+                        <ui:VisualElement class="control-row control-row-last">
+                            <ui:Label text="Zoom / Pause" class="control-desc" />
+                            <ui:Label text="Scroll / Esc" class="keycap" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
                 <ui:VisualElement class="modal-footer-right">
-                    <ui:Button name="btn-settings-reset" text="RESET DEFAULTS" class="btn btn-ghost btn-sm" style="margin-right: 10px;" />
-                    <ui:Button name="btn-settings-save" text="APPLY &amp; SAVE" class="btn btn-primary btn-sm" />
+                    <ui:Button name="btn-settings-reset" text="RESET" class="px-btn px-btn-iron px-btn-sm footer-btn-gap" />
+                    <ui:Button name="btn-settings-save" text="SAVE" class="px-btn px-btn-moss px-btn-sm" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

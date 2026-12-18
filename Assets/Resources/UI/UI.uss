@@ -1,9 +1,13 @@
 /* ============================================================================
-   Phase 1 Game UI Stylesheet (Unity 6 UI Toolkit)
-   Matched to Mythryl Studio 2D Isometric Pixel Factory + Khmer Gold Accents
+   Sage-Works Pixel-Craft UI Stylesheet (Unity 6 UI Toolkit)
+   Palette harmonized directly with:
+     - Grass Base:      #5C6146 | Highlight: #6D714A | Shadow: #4F543D
+     - Mythryl Timber:  #D6BD96 / #BB976E / #A17651 / #653B2C / #261516
+     - Mythryl Iron:    #92A1A8 / #6B5E6E / #4E4353 / #352C3D / #1D1824
+     - Furnace Copper:  #F5B34D / #DC8744 / #C35F34 / #9D4438
+   All frames, slots, buttons, keycaps & icons use crisp Point-filtered pixel sprites.
    ============================================================================ */
 
-/* Ensure UIDocument's root TemplateContainer always fills 100% of the viewport */
 TemplateContainer {
     flex-grow: 1;
     flex-shrink: 0;
@@ -19,6 +23,9 @@ Label {
 
 Button {
     margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
     flex-shrink: 0;
 }
 
@@ -28,19 +35,59 @@ Button {
     width: 100%;
     height: 100%;
     -unity-font: resource("UI/Fonts/Battambang-Regular");
-    color: #F7F3EA;
-}
-
-.bold-text {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    -unity-font-style: bold;
+    color: #F2E8CF;
 }
 
 .hidden {
     display: none;
 }
 
-/* ==================== HUD LAYER (LIVE GAMEPLAY — HAY DAY FLOW) ==================== */
+/* ==================== PIXEL ICON UTILITIES ==================== */
+.icon-14 { width: 14px; height: 14px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.icon-16 { width: 16px; height: 16px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.icon-18 { width: 18px; height: 18px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.icon-22 { width: 22px; height: 22px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.icon-24 { width: 24px; height: 24px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+
+.icon-coin      { background-image: resource("UI/Sprites/icon_coin"); }
+.icon-sound-on  { background-image: resource("UI/Sprites/icon_sound_on"); }
+.icon-sound-off { background-image: resource("UI/Sprites/icon_sound_off"); }
+.icon-gear      { background-image: resource("UI/Sprites/icon_gear"); }
+.icon-pause     { background-image: resource("UI/Sprites/icon_pause"); }
+.icon-blueprint { background-image: resource("UI/Sprites/icon_blueprint"); }
+.icon-move      { background-image: resource("UI/Sprites/icon_move"); }
+.icon-rotate    { background-image: resource("UI/Sprites/icon_rotate"); }
+.icon-delete    { background-image: resource("UI/Sprites/icon_delete"); }
+.icon-plus      { background-image: resource("UI/Sprites/icon_plus"); }
+.icon-minus     { background-image: resource("UI/Sprites/icon_minus"); }
+.icon-close     { background-image: resource("UI/Sprites/icon_close"); }
+
+/* ==================== 9-SLICE PIXEL FRAMES ==================== */
+.wood-panel {
+    flex-shrink: 0;
+    background-image: resource("UI/Sprites/panel_wood");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 7;
+    -unity-slice-right: 7;
+    -unity-slice-top: 7;
+    -unity-slice-bottom: 7;
+    -unity-slice-scale: 2px;
+    padding: 24px 26px;
+}
+
+.inset-panel {
+    flex-shrink: 0;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+    padding: 14px 16px;
+}
+
+/* ==================== HUD LAYER ==================== */
 .hud-layer {
     position: absolute;
     left: 0;
@@ -51,455 +98,520 @@ Button {
     height: 100%;
 }
 
+/* Top-Left: Riveted Sage-Iron Riel Ledger */
 .hud-top-left {
     position: absolute;
-    top: 20px;
-    left: 24px;
+    top: 16px;
+    left: 18px;
     flex-direction: row;
     align-items: center;
 }
 
-.currency-pill {
-    flex-direction: row;
-    align-items: center;
-    padding: 7px 14px 7px 9px;
-    margin-right: 10px;
-    border-radius: 10px;
-    background-color: rgba(27, 22, 38, 0.94);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #F5B83D;
-    border-bottom-color: #B97C12;
-}
-
-.riel-coin-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 14px;
-    background-color: #F5B83D;
-    border-width: 2px;
-    border-color: #14101B;
-    align-items: center;
-    justify-content: center;
-    margin-right: 9px;
-}
-
-.riel-coin-symbol {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 16px;
-    color: #16111F;
-    -unity-text-align: middle-center;
-    padding: 0;
-    margin: 0;
-}
-
-.currency-value {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 20px;
-    color: #FFFFFF;
-    margin-right: 10px;
-}
-
-.currency-rate {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 12px;
-    color: #5EE698;
-    background-color: rgba(56, 189, 114, 0.2);
-    border-width: 1px;
-    border-color: rgba(56, 189, 114, 0.6);
-    border-radius: 6px;
-    padding: 3px 8px;
-}
-
-.world-pill {
-    flex-direction: row;
-    align-items: center;
-    padding: 9px 14px;
-    border-radius: 10px;
-    background-color: rgba(27, 22, 38, 0.92);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #4C4066;
-    border-bottom-color: #110C18;
-}
-
-.live-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 5px;
-    background-color: #38BD72;
-    margin-right: 8px;
-}
-
-.world-pill-text {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 13px;
-    color: #EAE4F7;
-}
-
-/* Top-Right Controls */
-.hud-top-right {
-    position: absolute;
-    top: 20px;
-    right: 24px;
-    flex-direction: row;
-    align-items: center;
-}
-
-.hud-square-btn {
-    width: 44px;
-    height: 44px;
-    margin-right: 8px;
-    border-radius: 10px;
-    background-color: rgba(27, 22, 38, 0.94);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #4C4066;
-    border-bottom-color: #110C18;
-    color: #FFFFFF;
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 15px;
-    -unity-text-align: middle-center;
-    padding: 0;
-}
-
-.hud-square-btn:hover {
-    border-color: #F5B83D;
-    background-color: #312941;
-}
-
-.hud-square-btn-muted {
-    background-color: #4E2430;
-    border-color: #E54857;
-}
-
-.hud-pause-btn {
-    height: 44px;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 12px 0 14px;
-    border-radius: 10px;
-    background-color: rgba(27, 22, 38, 0.94);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #4C4066;
-    border-bottom-color: #110C18;
-    color: #FFFFFF;
-}
-
-.hud-pause-btn:hover {
-    border-color: #F5B83D;
-    background-color: #312941;
-}
-
-.hud-pause-label {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 13px;
-    color: #FFFFFF;
-    margin-right: 8px;
-}
-
-/* Bottom Left Camera Hint */
-.hud-cam-hint {
-    position: absolute;
-    bottom: 22px;
-    left: 24px;
-    flex-direction: row;
-    align-items: center;
-    padding: 7px 12px;
-    border-radius: 8px;
-    background-color: rgba(24, 19, 34, 0.88);
-    border-width: 1px;
-    border-color: #44395C;
-}
-
-.hint-text {
-    font-size: 12px;
-    color: #A99EC0;
-    margin-left: 8px;
-}
-
-/* Bottom Center Action Dock */
-.hud-dock-wrap {
-    position: absolute;
-    bottom: 18px;
-    left: 0;
-    right: 0;
-    align-items: center;
-    justify-content: center;
-}
-
-.hud-dock {
+.hud-ledger {
     flex-shrink: 0;
     flex-direction: row;
     align-items: center;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background-color: rgba(27, 22, 38, 0.96);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 5px;
-    border-color: #4C4066;
-    border-bottom-color: #110C18;
+    padding: 10px 16px 10px 13px;
+    background-image: resource("UI/Sprites/panel_hud");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
 }
 
-.hud-dock .btn-sm {
-    height: 42px;
-    padding: 0 15px;
-}
-
-.dock-tool-btn {
-    height: 42px;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 13px;
+.ledger-value {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 19px;
+    color: #F2E8CF;
     margin-left: 9px;
-    border-radius: 8px;
-    background-color: #332B45;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #120E19;
-    color: #F2ECF9;
+    text-shadow: 0 2px 0 #1C1D16;
 }
 
-.dock-tool-btn:hover {
-    background-color: #413759;
-    border-color: #F5B83D;
+.ledger-sep {
+    width: 2px;
+    height: 20px;
+    background-color: #4F543D;
+    margin-left: 12px;
+    margin-right: 10px;
 }
 
-.dock-tool-btn-active {
-    background-color: #377AC9;
-    border-color: #8BC4FF;
-    border-bottom-color: #1B467C;
-}
-
-.dock-tool-del {
-    background-color: #522533;
-}
-
-.dock-tool-del:hover {
-    background-color: #6E2F42;
-    border-color: #E54857;
-}
-
-.dock-tool-del-active {
-    background-color: #CC3644;
-    border-color: #FF8E99;
-    border-bottom-color: #7E1924;
-}
-
-.dock-tool-label {
+.ledger-rate {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
     font-size: 13px;
-    color: #F2ECF9;
-    margin-right: 7px;
+    color: #A5B870;
+    text-shadow: 0 1px 0 #1C1D16;
 }
 
-/* Bottom Right Zoom Controls */
-.hud-zoom {
+/* Top-Right: Square Pixel Icon Strip */
+.hud-top-right {
     position: absolute;
-    bottom: 22px;
-    right: 24px;
+    top: 16px;
+    right: 18px;
     flex-direction: row;
     align-items: center;
-    padding: 5px 10px;
-    border-radius: 9px;
-    background-color: rgba(27, 22, 38, 0.94);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #4C4066;
-    border-bottom-color: #110C18;
 }
 
-.zoom-btn {
-    width: 26px;
-    height: 26px;
-    background-color: transparent;
-    border-width: 0;
-    color: #FFFFFF;
+.hud-icon-btn {
+    width: 44px;
+    height: 44px;
+    margin-right: 8px;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 2px;
+    background-image: resource("UI/Sprites/btn_iron");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.hud-icon-btn:hover {
+    background-image: resource("UI/Sprites/btn_iron_hover");
+}
+
+.hud-icon-btn-muted {
+    background-image: resource("UI/Sprites/btn_danger");
+}
+
+.hud-icon-btn-muted:hover {
+    background-image: resource("UI/Sprites/btn_danger_hover");
+}
+
+.hud-icon-btn-last {
+    margin-right: 0;
+}
+
+/* ==================== BOTTOM-CENTER QUICK-BUILD HOTBAR ==================== */
+.hud-dock-wrap {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* Contextual Hover Tooltip */
+.hotbar-tooltip {
+    flex-shrink: 0;
+    min-width: 220px;
+    max-width: 340px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background-image: resource("UI/Sprites/panel_hud");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.tooltip-top-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.tooltip-title {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 17px;
-    padding: 0;
+    font-size: 13px;
+    color: #F5B34D;
+    margin-right: 12px;
+    text-shadow: 0 1px 0 #1C1D16;
 }
 
-.zoom-btn:hover {
-    color: #F5B83D;
-}
-
-.zoom-label {
+.tooltip-cost {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 14px;
-    color: #F5B83D;
-    margin-left: 6px;
-    margin-right: 6px;
-    min-width: 44px;
-    -unity-text-align: middle-center;
+    font-size: 12px;
+    color: #D6BD96;
 }
 
-/* ==================== PLACEMENT BAR ==================== */
+.tooltip-desc {
+    width: 100%;
+    white-space: normal;
+    font-size: 11px;
+    color: #C4C2AD;
+}
+
+/* Active Placement Banner (Copper & Brass strip above Hotbar) */
 .placement-bar {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
-    padding: 10px 18px 10px 12px;
-    border-radius: 12px;
-    background-color: rgba(27, 22, 38, 0.97);
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 5px;
-    border-color: #38BD72;
-    border-bottom-color: #175C35;
-}
-
-.placement-chip {
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 12px;
-    margin-right: 16px;
-    border-radius: 8px;
-    background-color: #312942;
-    border-width: 1px;
-    border-color: #4D4169;
+    padding: 9px 12px 9px 14px;
+    margin-bottom: 8px;
+    background-image: resource("UI/Sprites/panel_banner");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
 }
 
 .placement-icon {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     margin-right: 10px;
+    flex-shrink: 0;
     -unity-background-scale-mode: scale-to-fit;
+}
+
+.placement-info {
+    margin-right: 16px;
+    flex-shrink: 0;
 }
 
 .placement-title {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 12px;
-    color: #F5B83D;
+    font-size: 13px;
+    color: #F5B34D;
+    text-shadow: 0 1px 0 #1C1412;
 }
 
 .placement-sub {
     font-size: 11px;
-    color: #CFC6E3;
+    color: #D6BD96;
 }
 
-.placement-hint {
+.placement-hints {
     flex-direction: row;
     align-items: center;
-    margin-right: 16px;
+    margin-right: 10px;
+    flex-shrink: 0;
 }
 
-.placement-hint-text {
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 12px;
-    color: #F5F0FF;
-    margin-left: 7px;
-}
-
-/* ==================== KEYCAP & BUTTONS ==================== */
-.keycap {
-    padding: 2px 7px;
-    border-radius: 5px;
-    background-color: #F5EFE2;
-    color: #191324;
-    border-top-width: 1px;
-    border-left-width: 1px;
-    border-right-width: 1px;
-    border-bottom-width: 3px;
-    border-color: #120E19;
-    border-bottom-color: #9E9382;
+.placement-hint-lbl {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
     font-size: 11px;
+    color: #F2E8CF;
+    margin-left: 5px;
+    margin-right: 11px;
+}
+
+.mini-close-btn {
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 2px;
+    background-image: resource("UI/Sprites/btn_iron");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.mini-close-btn:hover {
+    background-image: resource("UI/Sprites/btn_danger");
+}
+
+/* Main Timber & Riveted-Iron Hotbar Tray */
+.hud-hotbar {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 18px 14px 18px;
+    background-image: resource("UI/Sprites/panel_wood");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 7;
+    -unity-slice-right: 7;
+    -unity-slice-top: 7;
+    -unity-slice-bottom: 7;
+    -unity-slice-scale: 2px;
+}
+
+.hotbar-slots-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.hotbar-slot {
+    width: 66px;
+    height: 74px;
+    margin-right: 6px;
+    padding: 6px 5px 5px 5px;
+    align-items: center;
+    justify-content: space-between;
+    background-image: resource("UI/Sprites/slot_idle");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}
+
+.hotbar-slot:hover {
+    background-image: resource("UI/Sprites/slot_hover");
+}
+
+.hotbar-slot-selected {
+    background-image: resource("UI/Sprites/slot_selected");
+}
+
+.hotbar-slot-selected:hover {
+    background-image: resource("UI/Sprites/slot_selected");
+}
+
+.hotbar-slot-locked {
+    opacity: 0.62;
+}
+
+.slot-hotkey {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 9px;
+    color: #9DA186;
+}
+
+.hotbar-slot-sprite {
+    width: 38px;
+    height: 38px;
+    margin-top: 5px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.hotbar-slot-price {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 10px;
+    color: #F5B34D;
+    -unity-text-align: middle-center;
+    text-shadow: 0 1px 0 #1A1B14;
+}
+
+.hotbar-slot-price-locked {
+    color: #D47260;
+}
+
+.hotbar-divider {
+    width: 4px;
+    height: 58px;
+    margin-left: 6px;
+    margin-right: 12px;
+    background-color: #22231B;
+    border-right-width: 2px;
+    border-right-color: #4F543D;
+    flex-shrink: 0;
+}
+
+.hotbar-tools-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.tool-slot {
+    width: 54px;
+    height: 74px;
+    margin-right: 6px;
+    padding: 8px 4px 6px 4px;
+    align-items: center;
+    justify-content: space-between;
+    background-image: resource("UI/Sprites/slot_idle");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}
+
+.tool-slot:hover {
+    background-image: resource("UI/Sprites/slot_hover");
+}
+
+.tool-slot-last {
+    margin-right: 0;
+}
+
+.tool-slot-active {
+    background-image: resource("UI/Sprites/slot_selected");
+}
+
+.tool-slot-active:hover {
+    background-image: resource("UI/Sprites/slot_selected");
+}
+
+.tool-slot-danger {
+    background-image: resource("UI/Sprites/slot_danger");
+}
+
+.tool-slot-danger:hover {
+    background-image: resource("UI/Sprites/slot_danger");
+}
+
+.tool-slot-icon {
+    margin-top: 10px;
+}
+
+.tool-slot-lbl {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 9px;
+    color: #D6BD96;
     -unity-text-align: middle-center;
 }
 
-.btn {
+/* Bottom-Right: Pixel Zoom Widget */
+.hud-zoom {
+    position: absolute;
+    bottom: 18px;
+    right: 18px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    background-image: resource("UI/Sprites/panel_hud");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.zoom-btn {
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 2px;
+    background-image: resource("UI/Sprites/btn_iron");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.zoom-btn:hover {
+    background-image: resource("UI/Sprites/btn_iron_hover");
+}
+
+.zoom-label {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 13px;
+    color: #F5B34D;
+    min-width: 48px;
+    margin-left: 4px;
+    margin-right: 4px;
+    -unity-text-align: middle-center;
+    text-shadow: 0 1px 0 #1C1D16;
+}
+
+/* ==================== KEYCAPS & PIXEL BEVEL BUTTONS ==================== */
+.keycap {
+    padding: 2px 7px 4px 7px;
+    background-image: resource("UI/Sprites/keycap");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+    color: #261516;
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 10px;
+    -unity-text-align: middle-center;
+}
+
+.px-btn {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    padding: 11px 18px;
-    border-radius: 8px;
-    border-top-width: 2px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 4px;
-    border-color: #120E19;
-    -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 15px;
-    -unity-text-align: middle-center;
-}
-
-.btn-sm {
-    padding: 8px 13px;
-    font-size: 13px;
-}
-
-.btn-full {
-    width: 100%;
-    margin-bottom: 10px;
-}
-
-.btn-primary {
-    background-color: #35B56C;
-    border-bottom-color: #175C35;
-    color: #FFFFFF;
-}
-.btn-primary:hover { background-color: #42CC7D; }
-
-.btn-action {
-    background-color: #F5B83D;
-    border-bottom-color: #9E660A;
-    color: #1A1324;
-}
-.btn-action:hover { background-color: #FFD066; }
-
-.btn-dark {
-    background-color: #362D4B;
-    border-bottom-color: #161121;
-    color: #F7F3EA;
-}
-.btn-dark:hover { background-color: #453A5E; border-color: #F5B83D; }
-
-.btn-ghost {
-    background-color: #1B1625;
-    border-color: #463B5E;
-    border-bottom-color: #100C17;
-    color: #CFC6E3;
-}
-.btn-ghost:hover { background-color: #2A2238; border-color: #F5B83D; color: #FFFFFF; }
-
-.btn-danger {
-    background-color: #D83E4D;
-    border-bottom-color: #7E1924;
-    color: #FFFFFF;
-}
-.btn-danger:hover { background-color: #EF5463; }
-
-.btn-disabled {
-    background-color: #2C2638;
-    border-color: #3E3552;
-    border-bottom-color: #15101F;
-    color: #84799B;
-}
-
-.btn-label-dark {
+    padding: 9px 18px 12px 18px;
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
     -unity-font: resource("UI/Fonts/Battambang-Bold");
     font-size: 14px;
-    color: #1A1324;
-    margin-right: 8px;
+    color: #F2E8CF;
+    -unity-text-align: middle-center;
+    text-shadow: 0 2px 0 #1D1F17;
 }
 
-/* ==================== MODAL BACKDROP & PANEL ==================== */
+.px-btn-sm {
+    padding: 6px 14px 9px 14px;
+    font-size: 12px;
+}
+
+.px-btn-xs {
+    padding: 5px 10px 8px 10px;
+    font-size: 11px;
+}
+
+.px-btn-full {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.px-btn-last {
+    margin-bottom: 0;
+}
+
+.px-btn-moss {
+    background-image: resource("UI/Sprites/btn_moss");
+    color: #F7F4E4;
+}
+.px-btn-moss:hover {
+    background-image: resource("UI/Sprites/btn_moss_hover");
+}
+
+.px-btn-copper {
+    background-image: resource("UI/Sprites/btn_copper");
+    color: #FFF6E0;
+}
+.px-btn-copper:hover {
+    background-image: resource("UI/Sprites/btn_copper_hover");
+}
+
+.px-btn-wood {
+    background-image: resource("UI/Sprites/btn_wood");
+    color: #FFF3D8;
+}
+.px-btn-wood:hover {
+    background-image: resource("UI/Sprites/btn_wood_hover");
+}
+
+.px-btn-iron {
+    background-image: resource("UI/Sprites/btn_iron");
+    color: #E8E4D3;
+}
+.px-btn-iron:hover {
+    background-image: resource("UI/Sprites/btn_iron_hover");
+}
+
+.px-btn-danger {
+    background-image: resource("UI/Sprites/btn_danger");
+    color: #FCECE8;
+}
+.px-btn-danger:hover {
+    background-image: resource("UI/Sprites/btn_danger_hover");
+}
+
+.px-btn-disabled {
+    background-image: resource("UI/Sprites/btn_iron");
+    opacity: 0.52;
+    color: #A6A391;
+}
+
+/* ==================== MODAL BACKDROP & SHARED HEADER ==================== */
 .modal-backdrop {
     position: absolute;
     left: 0;
@@ -508,27 +620,9 @@ Button {
     bottom: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(14, 10, 22, 0.72);
+    background-color: rgba(24, 26, 19, 0.72);
     align-items: center;
     justify-content: center;
-}
-
-.ui-panel {
-    flex-shrink: 0;
-    background-color: #241E30;
-    border-top-width: 3px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 6px;
-    border-color: #4B4063;
-    border-bottom-color: #100C17;
-    border-radius: 12px;
-    padding: 24px 28px;
-}
-
-/* ==================== BUILDING SHOP MODAL ==================== */
-.shop-modal {
-    width: 990px;
 }
 
 .modal-header {
@@ -536,47 +630,102 @@ Button {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .modal-title {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 24px;
-    color: #FFFFFF;
+    font-size: 20px;
+    color: #F5B34D;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 0 #1C1B14;
 }
 
-.modal-subtitle {
-    font-size: 12px;
-    color: #A99EC0;
+.header-right {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.mini-ledger {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 12px;
+    margin-right: 10px;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}
+
+.mini-ledger-value {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 14px;
+    color: #F2E8CF;
+    margin-left: 7px;
+}
+
+.modal-close-btn {
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 2px;
+    background-image: resource("UI/Sprites/btn_iron");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.modal-close-btn:hover {
+    background-image: resource("UI/Sprites/btn_danger");
+}
+
+/* ==================== BUILD CATALOG MODAL ==================== */
+.shop-modal {
+    width: 820px;
 }
 
 .tabs-row {
     flex-shrink: 0;
     flex-direction: row;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .tab-btn {
-    padding: 7px 14px;
-    margin-right: 8px;
-    border-radius: 7px;
-    background-color: #1B1626;
-    border-width: 1px;
-    border-color: #413659;
-    color: #A99EC0;
+    padding: 6px 14px 9px 14px;
+    margin-right: 6px;
+    background-image: resource("UI/Sprites/btn_iron");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+    color: #D2CEBC;
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 12px;
+    font-size: 11px;
+    text-shadow: 0 1px 0 #1D1F17;
 }
 
 .tab-btn:hover {
-    border-color: #F5B83D;
+    background-image: resource("UI/Sprites/btn_iron_hover");
     color: #FFFFFF;
 }
 
 .tab-btn-active {
-    background-color: #E56B34;
-    border-color: #FFAD7D;
-    color: #FFFFFF;
+    background-image: resource("UI/Sprites/btn_copper");
+    color: #FFF7E0;
+}
+
+.tab-btn-active:hover {
+    background-image: resource("UI/Sprites/btn_copper_hover");
 }
 
 .shop-cards-row {
@@ -584,159 +733,151 @@ Button {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: flex-start;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .shop-card {
     flex-shrink: 0;
-    width: 174px;
-    margin-right: 10px;
-    margin-bottom: 10px;
-    padding: 12px;
-    border-radius: 10px;
-    background-color: #1B1626;
-    border-width: 2px;
-    border-color: #43375B;
+    width: 144px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    padding: 10px 9px 10px 9px;
     align-items: center;
     justify-content: space-between;
+    background-image: resource("UI/Sprites/slot_idle");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
 }
 
 .shop-card:hover {
-    border-color: #F5B83D;
-    background-color: #262036;
+    background-image: resource("UI/Sprites/slot_hover");
+}
+
+.shop-card-selected {
+    background-image: resource("UI/Sprites/slot_selected");
 }
 
 .shop-card-locked {
-    opacity: 0.72;
+    opacity: 0.65;
 }
 
 .card-tag {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 10px;
-    padding: 2px 8px;
-    border-radius: 5px;
-    margin-bottom: 8px;
-    background-color: rgba(245, 184, 61, 0.18);
-    color: #F5B83D;
+    font-size: 9px;
+    color: #A5B870;
+    margin-bottom: 6px;
 }
 
 .card-sprite-stage {
     width: 100%;
-    height: 82px;
-    border-radius: 8px;
-    background-color: #14101D;
-    border-width: 1px;
-    border-color: #3C3252;
+    height: 68px;
     align-items: center;
     justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
 }
 
 .card-sprite-img {
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 48px;
     -unity-background-scale-mode: scale-to-fit;
 }
 
 .card-name {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 15px;
-    color: #FFFFFF;
+    font-size: 13px;
+    color: #F2E8CF;
     -unity-text-align: middle-center;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 }
 
 .card-desc {
     width: 100%;
-    font-size: 11px;
-    color: #A99EC0;
+    font-size: 10px;
+    color: #B8B5A0;
     white-space: normal;
     -unity-text-align: middle-center;
-    min-height: 32px;
-    margin-bottom: 8px;
-}
-
-.card-price-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
+    min-height: 28px;
+    margin-bottom: 6px;
 }
 
 .card-price {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 15px;
-    color: #F5B83D;
+    font-size: 13px;
+    color: #F5B34D;
+    margin-bottom: 7px;
+    text-shadow: 0 1px 0 #1A1B14;
 }
 
 .card-price-unaffordable {
-    color: #FF7884;
+    color: #D47260;
 }
 
-.shop-tip-bar {
+.inset-bar {
     flex-shrink: 0;
     flex-direction: row;
     align-items: center;
-    padding: 9px 14px;
-    border-radius: 8px;
-    background-color: #1A1525;
-    border-width: 1px;
-    border-color: #3B3152;
+    padding: 8px 12px;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
 }
 
-.shop-tip-text {
-    flex-shrink: 1;
-    white-space: normal;
-    font-size: 12px;
-    color: #A99EC0;
-    margin-left: 10px;
+.tip-text {
+    font-size: 11px;
+    color: #C2C0AA;
+    margin-left: 6px;
+    margin-right: 8px;
 }
 
-/* ==================== PAUSE / ACCOUNT MODAL (HAY DAY CONTINUOUS FLOW) ==================== */
+/* ==================== PAUSE MENU ==================== */
 .pause-modal {
-    width: 440px;
+    width: 390px;
     align-items: center;
 }
 
-.logo-plate {
+.title-plaque {
     flex-shrink: 0;
     width: 100%;
-    padding: 16px 20px;
-    margin-bottom: 14px;
-    border-radius: 10px;
-    background-color: #15101F;
-    border-width: 2px;
-    border-color: #F5B83D;
+    padding: 14px 18px;
+    margin-bottom: 12px;
     align-items: center;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
 }
 
 .logo-word {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 38px;
-    color: #F5B83D;
+    font-size: 32px;
+    color: #F5B34D;
     letter-spacing: 3px;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+    text-shadow: 0 3px 0 #1B1813;
 }
 
 .logo-sub {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 12px;
-    color: #CFC6E3;
-    margin-top: 2px;
-}
-
-.account-strip {
-    flex-shrink: 0;
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 14px;
-    margin-bottom: 14px;
-    border-radius: 8px;
-    background-color: #1A1525;
-    border-width: 1px;
-    border-color: #3F3557;
+    font-size: 14px;
+    color: #D6BD96;
 }
 
 .stats-row {
@@ -744,20 +885,23 @@ Button {
     width: 100%;
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .stat-tile {
     flex-grow: 1;
     flex-basis: 0;
     flex-shrink: 0;
-    padding: 9px 6px;
-    margin-right: 8px;
-    border-radius: 8px;
-    background-color: #1A1525;
-    border-width: 1px;
-    border-color: #3F3557;
+    padding: 8px 6px;
+    margin-right: 6px;
     align-items: center;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
 }
 
 .stat-tile-last {
@@ -765,77 +909,78 @@ Button {
 }
 
 .stat-k {
-    font-size: 10px;
-    color: #A99EC0;
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 9px;
+    color: #9FA38A;
 }
 
 .stat-v {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 15px;
-    color: #FFFFFF;
+    font-size: 14px;
+    color: #F2E8CF;
     margin-top: 2px;
 }
 
-.account-notice-box {
-    flex-shrink: 0;
-    width: 100%;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    border-radius: 8px;
-    background-color: rgba(245, 184, 61, 0.14);
-    border-width: 1px;
-    border-color: #F5B83D;
+.stat-v-gold {
+    color: #F5B34D;
 }
 
-.account-notice-text {
+.notice-box {
+    flex-shrink: 0;
     width: 100%;
-    font-size: 12px;
-    color: #F9DE96;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    background-image: resource("UI/Sprites/panel_banner");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.notice-text {
+    width: 100%;
+    font-size: 11px;
+    color: #F2E8CF;
     white-space: normal;
     -unity-text-align: middle-center;
 }
 
 /* ==================== SETTINGS & CONTROLS MODAL ==================== */
 .settings-modal {
-    width: 920px;
+    width: 820px;
 }
 
 .settings-cols {
     flex-shrink: 0;
     flex-direction: row;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .settings-col-left {
-    flex-shrink: 0;
-    width: 410px;
-    margin-right: 18px;
-    padding: 16px 18px;
-    border-radius: 10px;
-    background-color: #1A1525;
-    border-width: 1px;
-    border-color: #3E3457;
+    width: 365px;
+    margin-right: 14px;
 }
 
 .settings-col-right {
     flex-grow: 1;
-    flex-shrink: 0;
-    padding: 16px 18px;
-    border-radius: 10px;
-    background-color: #1A1525;
-    border-width: 1px;
-    border-color: #3E3457;
 }
 
 .section-heading {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 13px;
-    color: #F5B83D;
+    font-size: 12px;
+    color: #F5B34D;
+    letter-spacing: 1px;
     margin-bottom: 10px;
 }
 
+.section-heading-gap {
+    margin-top: 10px;
+}
+
 .slider-field {
-    margin-bottom: 12px;
+    margin-bottom: 11px;
 }
 
 .slider-header {
@@ -846,39 +991,47 @@ Button {
 
 .slider-label {
     -unity-font: resource("UI/Fonts/Battambang-Bold");
-    font-size: 13px;
-    color: #F7F3EA;
+    font-size: 12px;
+    color: #F2E8CF;
 }
 
 .slider-pct {
-    font-size: 12px;
-    color: #A99EC0;
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 11px;
+    color: #D6BD96;
 }
 
 .setting-row {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
+}
+
+.setting-row-last {
+    margin-bottom: 0;
 }
 
 .control-row {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 11px;
-    margin-bottom: 7px;
-    border-radius: 7px;
-    background-color: #251F33;
-    border-width: 1px;
-    border-color: #3D3354;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+    background-color: rgba(79, 84, 61, 0.25);
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(30, 31, 24, 0.65);
+}
+
+.control-row-last {
+    margin-bottom: 0;
 }
 
 .control-desc {
     flex-shrink: 1;
     margin-right: 12px;
-    font-size: 12px;
-    color: #EAE4F7;
+    font-size: 11px;
+    color: #E8E3CE;
 }
 
 .modal-footer-right {
@@ -887,7 +1040,11 @@ Button {
     justify-content: flex-end;
 }
 
-/* Explicit Unity UI Toolkit Slider Styling (works even with runtime PanelSettings) */
+.footer-btn-gap {
+    margin-right: 8px;
+}
+
+/* ==================== CUSTOM PIXEL-ART SLIDER ==================== */
 .unity-base-slider {
     flex-direction: row;
     min-height: 22px;
@@ -913,26 +1070,32 @@ Button {
     left: 0;
     right: 0;
     top: 50%;
-    height: 10px;
-    margin-top: -5px;
-    border-radius: 5px;
-    background-color: #2D263E;
-    border-width: 1px;
-    border-color: #53466E;
+    height: 12px;
+    margin-top: -6px;
+    background-image: resource("UI/Sprites/slider_track");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 2;
+    -unity-slice-bottom: 2;
+    -unity-slice-scale: 2px;
 }
 
 .unity-base-slider__dragger {
     position: absolute;
     top: 50%;
-    width: 18px;
-    height: 18px;
-    margin-top: -9px;
-    border-radius: 9px;
-    background-color: #F5B83D;
-    border-width: 2px;
-    border-color: #120E19;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    background-image: resource("UI/Sprites/slider_knob");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 3;
+    -unity-slice-bottom: 3;
+    -unity-slice-scale: 2px;
 }
 
 .unity-base-slider__dragger:hover {
-    background-color: #FFE06B;
+    -unity-background-image-tint-color: #FFF4D2;
 }

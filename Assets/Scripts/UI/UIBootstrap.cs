@@ -30,6 +30,7 @@ namespace Factory.UI
             panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panelSettings.referenceResolution = new Vector2Int(1280, 720);
             panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
+            panelSettings.referenceSpritePixelsPerUnit = 100f;
             panelSettings.sortingOrder = 100;
 
             UIDocument doc = uiRoot.AddComponent<UIDocument>();

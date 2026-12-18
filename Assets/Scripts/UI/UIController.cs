@@ -7,9 +7,10 @@ using UnityEngine.UIElements;
 namespace Factory.UI
 {
     /// <summary>
-    /// Phase 1 UI Controller.
-    /// Launches straight into live gameplay (Hay Day continuous-play flow — no Title Screen / no New Sandbox Map).
-    /// Manages: Main HUD, Building Shop Popup, Placement Bar, Pause/Account Menu, and Settings &amp; Controls.
+    /// Phase 1 UI Controller (Sage-Works Pixel-Craft Theme).
+    /// Launches straight into live gameplay (continuous-play flow — no Title Screen / no New Sandbox Map).
+    /// Manages: Riel Ledger HUD, Direct Quick-Build Hotbar ([1-5]), Contextual Hover Tooltip,
+    /// Placement Strip, Build Catalog ([B]), Pause Menu ([ESC]), and Settings &amp; Controls.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class UIController : MonoBehaviour
@@ -34,9 +35,18 @@ namespace Factory.UI
         private Label _hudRateLabel;
         private Label _hudZoomLabel;
         private Button _btnHudAudio;
-        private VisualElement _hudDock;
+        private VisualElement _iconHudAudio;
+        private VisualElement _hotbarSlotsContainer;
+        private Button _btnOpenShop;
         private Button _btnToolMove;
+        private Button _btnToolRotate;
         private Button _btnToolDelete;
+
+        // Contextual hover tooltip elements
+        private VisualElement _hotbarTooltip;
+        private Label _tooltipTitle;
+        private Label _tooltipCost;
+        private Label _tooltipDesc;
 
         // Placement bar elements
         private VisualElement _placementBar;
@@ -123,6 +133,7 @@ namespace Factory.UI
             LoadSavedSettings();
             SubscribeEconomy();
             RefreshEconomyLabels();
+            RebuildHotbarSlots();
             RebuildShopCards();
             SetToolMode(ToolMode.Select);
         }
@@ -157,8 +168,7 @@ namespace Factory.UI
             _root = _uiDocument.rootVisualElement;
             if (_root == null) return;
 
-            // Ensure UIDocument's root TemplateContainer always fills the viewport
-            // (without a themeStyleSheet, TemplateContainer defaults to height 0).
+            // Ensure UIDocument's root TemplateContainer always fills the viewport.
             _root.pickingMode = PickingMode.Ignore;
             _root.style.flexGrow = 1f;
             _root.style.flexShrink = 0f;
@@ -170,21 +180,35 @@ namespace Factory.UI
             _hudRateLabel = _root.Q<Label>("hud-rate-label");
             _hudZoomLabel = _root.Q<Label>("hud-zoom-label");
             _btnHudAudio = _root.Q<Button>("btn-hud-audio");
-            _hudDock = _root.Q<VisualElement>("hud-dock");
+            _iconHudAudio = _root.Q<VisualElement>("icon-hud-audio");
+            _hotbarSlotsContainer = _root.Q<VisualElement>("hotbar-slots");
+            _btnOpenShop = _root.Q<Button>("btn-open-shop");
             _btnToolMove = _root.Q<Button>("btn-tool-move");
+            _btnToolRotate = _root.Q<Button>("btn-tool-rotate");
             _btnToolDelete = _root.Q<Button>("btn-tool-delete");
 
             _btnHudAudio?.RegisterCallback<ClickEvent>(_ => ToggleMute());
             _root.Q<Button>("btn-hud-help")?.RegisterCallback<ClickEvent>(_ => OpenSettings(fromPause: false));
             _root.Q<Button>("btn-hud-pause")?.RegisterCallback<ClickEvent>(_ => OpenPause());
-            _root.Q<Button>("btn-open-shop")?.RegisterCallback<ClickEvent>(_ => OpenShop());
+            _btnOpenShop?.RegisterCallback<ClickEvent>(_ => OpenShop());
 
             _btnToolMove?.RegisterCallback<ClickEvent>(_ => ToggleTool(ToolMode.Move));
-            _root.Q<Button>("btn-tool-rotate")?.RegisterCallback<ClickEvent>(_ => RotateSelection());
+            _btnToolRotate?.RegisterCallback<ClickEvent>(_ => RotateSelection());
             _btnToolDelete?.RegisterCallback<ClickEvent>(_ => ToggleTool(ToolMode.Delete));
 
             _root.Q<Button>("btn-zoom-out")?.RegisterCallback<ClickEvent>(_ => AdjustZoom(-10f));
             _root.Q<Button>("btn-zoom-in")?.RegisterCallback<ClickEvent>(_ => AdjustZoom(10f));
+
+            // Contextual Hotbar Tooltip
+            _hotbarTooltip = _root.Q<VisualElement>("hotbar-tooltip");
+            _tooltipTitle = _root.Q<Label>("tooltip-title");
+            _tooltipCost = _root.Q<Label>("tooltip-cost");
+            _tooltipDesc = _root.Q<Label>("tooltip-desc");
+
+            BindToolHover(_btnOpenShop, "Build Catalog", "[B]", "Browse all machines by category.");
+            BindToolHover(_btnToolMove, "Move Building", "[M]", "Reposition an existing machine on the grid.");
+            BindToolHover(_btnToolRotate, "Rotate 90°", "[R]", "Cycle building facing direction (N / E / S / W).");
+            BindToolHover(_btnToolDelete, "Demolish", "[DEL]", "Remove a placed building for a 50% Riel refund.");
 
             // Placement Bar
             _placementBar = _root.Q<VisualElement>("placement-bar");
@@ -229,15 +253,22 @@ namespace Factory.UI
             _btnToggleFullscreen = _root.Q<Button>("btn-toggle-fullscreen");
             _btnToggleGrid = _root.Q<Button>("btn-toggle-grid");
 
-            _sliderMaster?.RegisterValueChangedCallback(evt => UpdateAudioLabelsAndApply());
-            _sliderBgm?.RegisterValueChangedCallback(evt => UpdateAudioLabelsAndApply());
-            _sliderSfx?.RegisterValueChangedCallback(evt => UpdateAudioLabelsAndApply());
+            _sliderMaster?.RegisterValueChangedCallback(_ => UpdateAudioLabelsAndApply());
+            _sliderBgm?.RegisterValueChangedCallback(_ => UpdateAudioLabelsAndApply());
+            _sliderSfx?.RegisterValueChangedCallback(_ => UpdateAudioLabelsAndApply());
             _btnToggleFullscreen?.RegisterCallback<ClickEvent>(_ => ToggleDisplayMode());
             _btnToggleGrid?.RegisterCallback<ClickEvent>(_ => ToggleGridLines());
 
             _root.Q<Button>("btn-close-settings")?.RegisterCallback<ClickEvent>(_ => CloseSettings());
             _root.Q<Button>("btn-settings-reset")?.RegisterCallback<ClickEvent>(_ => ResetSettingsToDefaults());
             _root.Q<Button>("btn-settings-save")?.RegisterCallback<ClickEvent>(_ => SaveAndCloseSettings());
+        }
+
+        private void BindToolHover(VisualElement el, string title, string badge, string desc)
+        {
+            if (el == null) return;
+            el.RegisterCallback<PointerEnterEvent>(_ => ShowTooltip(title, badge, desc));
+            el.RegisterCallback<PointerLeaveEvent>(_ => HideTooltip());
         }
 
         private void BindCategoryTab(string buttonName, BuildingCategory category)
@@ -280,6 +311,12 @@ namespace Factory.UI
 
                 if (!IsAnyModalOpen)
                 {
+                    if (kb.digit1Key.wasPressedThisFrame) ToggleHotbarSlot(0);
+                    else if (kb.digit2Key.wasPressedThisFrame) ToggleHotbarSlot(1);
+                    else if (kb.digit3Key.wasPressedThisFrame) ToggleHotbarSlot(2);
+                    else if (kb.digit4Key.wasPressedThisFrame) ToggleHotbarSlot(3);
+                    else if (kb.digit5Key.wasPressedThisFrame) ToggleHotbarSlot(4);
+
                     if (kb.rKey.wasPressedThisFrame) RotateSelection();
                     if (kb.mKey.wasPressedThisFrame) ToggleTool(ToolMode.Move);
                     if (kb.deleteKey.wasPressedThisFrame) ToggleTool(ToolMode.Delete);
@@ -300,10 +337,91 @@ namespace Factory.UI
             }
         }
 
+        // ==================== QUICK-BUILD HOTBAR & TOOLTIP ====================
+
+        private void RebuildHotbarSlots()
+        {
+            if (_hotbarSlotsContainer == null) return;
+            _hotbarSlotsContainer.Clear();
+
+            int count = Mathf.Min(_catalog.Count, 5);
+            for (int i = 0; i < count; i++)
+            {
+                BuildingDefinition def = _catalog[i];
+                bool canAfford = EconomyState.CanAfford(def.costRiel);
+                bool isSelected = _activeTool == ToolMode.Place && _selectedBuilding != null && _selectedBuilding.id == def.id;
+
+                var slot = new Button();
+                slot.AddToClassList("hotbar-slot");
+                if (isSelected) slot.AddToClassList("hotbar-slot-selected");
+                if (!canAfford) slot.AddToClassList("hotbar-slot-locked");
+
+                var hotkey = new Label((i + 1).ToString());
+                hotkey.AddToClassList("slot-hotkey");
+                hotkey.pickingMode = PickingMode.Ignore;
+                slot.Add(hotkey);
+
+                var spriteEl = new VisualElement();
+                spriteEl.AddToClassList("hotbar-slot-sprite");
+                spriteEl.pickingMode = PickingMode.Ignore;
+                Sprite icon = def.LoadIcon();
+                if (icon != null)
+                {
+                    spriteEl.style.backgroundImage = new StyleBackground(icon);
+                }
+                slot.Add(spriteEl);
+
+                var price = new Label(EconomyState.FormatRiel(def.costRiel));
+                price.AddToClassList("hotbar-slot-price");
+                if (!canAfford) price.AddToClassList("hotbar-slot-price-locked");
+                price.pickingMode = PickingMode.Ignore;
+                slot.Add(price);
+
+                int slotIndex = i;
+                BuildingDefinition captured = def;
+                slot.RegisterCallback<ClickEvent>(_ => ToggleHotbarSlot(slotIndex));
+                slot.RegisterCallback<PointerEnterEvent>(_ =>
+                    ShowTooltip(captured.displayName, EconomyState.FormatRiel(captured.costRiel), captured.description));
+                slot.RegisterCallback<PointerLeaveEvent>(_ => HideTooltip());
+
+                _hotbarSlotsContainer.Add(slot);
+            }
+        }
+
+        private void ToggleHotbarSlot(int index)
+        {
+            if (index < 0 || index >= _catalog.Count) return;
+            HideTooltip();
+            BuildingDefinition def = _catalog[index];
+
+            if (_activeTool == ToolMode.Place && _selectedBuilding != null && _selectedBuilding.id == def.id)
+            {
+                CancelPlacement();
+                return;
+            }
+
+            SelectBuildingForPlacement(def);
+        }
+
+        private void ShowTooltip(string title, string rightTag, string desc)
+        {
+            if (_hotbarTooltip == null || IsAnyModalOpen) return;
+            if (_tooltipTitle != null) _tooltipTitle.text = title;
+            if (_tooltipCost != null) _tooltipCost.text = rightTag;
+            if (_tooltipDesc != null) _tooltipDesc.text = desc;
+            SetVisible(_hotbarTooltip, true);
+        }
+
+        private void HideTooltip()
+        {
+            SetVisible(_hotbarTooltip, false);
+        }
+
         // ==================== SHOP & PLACEMENT ====================
 
         public void OpenShop()
         {
+            HideTooltip();
             SetVisible(_pauseBackdrop, false);
             SetVisible(_settingsBackdrop, false);
             RefreshEconomyLabels();
@@ -336,18 +454,24 @@ namespace Factory.UI
                     continue;
 
                 bool canAfford = EconomyState.CanAfford(def.costRiel);
+                bool isSelected = _activeTool == ToolMode.Place && _selectedBuilding != null && _selectedBuilding.id == def.id;
+
                 var card = new VisualElement();
                 card.AddToClassList("shop-card");
+                if (isSelected) card.AddToClassList("shop-card-selected");
                 if (!canAfford) card.AddToClassList("shop-card-locked");
 
                 var tag = new Label(def.category.ToString().ToUpperInvariant());
                 tag.AddToClassList("card-tag");
+                tag.pickingMode = PickingMode.Ignore;
                 card.Add(tag);
 
                 var stage = new VisualElement();
                 stage.AddToClassList("card-sprite-stage");
+                stage.pickingMode = PickingMode.Ignore;
                 var img = new VisualElement();
                 img.AddToClassList("card-sprite-img");
+                img.pickingMode = PickingMode.Ignore;
                 Sprite icon = def.LoadIcon();
                 if (icon != null)
                 {
@@ -358,33 +482,40 @@ namespace Factory.UI
 
                 var title = new Label(def.displayName);
                 title.AddToClassList("card-name");
+                title.pickingMode = PickingMode.Ignore;
                 card.Add(title);
 
                 var desc = new Label(def.description);
                 desc.AddToClassList("card-desc");
+                desc.pickingMode = PickingMode.Ignore;
                 card.Add(desc);
 
-                var priceRow = new VisualElement();
-                priceRow.AddToClassList("card-price-row");
                 var priceLbl = new Label(EconomyState.FormatRiel(def.costRiel));
                 priceLbl.AddToClassList("card-price");
                 if (!canAfford) priceLbl.AddToClassList("card-price-unaffordable");
-                priceRow.Add(priceLbl);
-                card.Add(priceRow);
+                priceLbl.pickingMode = PickingMode.Ignore;
+                card.Add(priceLbl);
 
-                long deficit = Math.Max(0, def.costRiel - EconomyState.BalanceRiel);
-                string btnText = canAfford ? "BUY & PLACE" : $"NEED {EconomyState.FormatRiel(deficit)}";
-                var buyBtn = new Button { text = btnText };
-                buyBtn.AddToClassList("btn");
-                buyBtn.AddToClassList("btn-sm");
-                buyBtn.AddToClassList("btn-full");
-                buyBtn.style.marginBottom = 0;
-                buyBtn.AddToClassList(canAfford ? "btn-primary" : "btn-disabled");
+                var buyBtn = new Button { text = canAfford ? "PLACE" : "LOCKED" };
+                buyBtn.AddToClassList("px-btn");
+                buyBtn.AddToClassList("px-btn-xs");
+                buyBtn.AddToClassList("px-btn-full");
+                buyBtn.AddToClassList("px-btn-last");
+                buyBtn.AddToClassList(canAfford ? "px-btn-moss" : "px-btn-disabled");
                 buyBtn.SetEnabled(canAfford);
 
                 BuildingDefinition captured = def;
-                buyBtn.RegisterCallback<ClickEvent>(_ => SelectBuildingForPlacement(captured));
+                buyBtn.RegisterCallback<ClickEvent>(evt =>
+                {
+                    evt.StopPropagation();
+                    SelectBuildingForPlacement(captured);
+                });
                 card.Add(buyBtn);
+
+                if (canAfford)
+                {
+                    card.RegisterCallback<ClickEvent>(_ => SelectBuildingForPlacement(captured));
+                }
 
                 _shopCardsContainer.Add(card);
             }
@@ -411,9 +542,9 @@ namespace Factory.UI
         {
             if (_selectedBuilding == null) return;
             if (_placementTitle != null)
-                _placementTitle.text = $"PLACING: {_selectedBuilding.displayName.ToUpperInvariant()}";
+                _placementTitle.text = _selectedBuilding.displayName.ToUpperInvariant();
             if (_placementSub != null)
-                _placementSub.text = $"Cost: {EconomyState.FormatRiel(_selectedBuilding.costRiel)} • Facing: {FacingLabels[_facingIndex]}";
+                _placementSub.text = $"{EconomyState.FormatRiel(_selectedBuilding.costRiel)}  •  Facing: {FacingLabels[_facingIndex]}";
             if (_placementIcon != null)
             {
                 Sprite icon = _selectedBuilding.LoadIcon();
@@ -425,19 +556,29 @@ namespace Factory.UI
 
         private void ToggleTool(ToolMode mode)
         {
-            SetToolMode(_activeTool == mode ? ToolMode.Select : mode);
+            if (_activeTool == mode)
+            {
+                SetToolMode(ToolMode.Select);
+            }
+            else
+            {
+                if (mode != ToolMode.Place) _selectedBuilding = null;
+                SetToolMode(mode);
+            }
         }
 
         public void SetToolMode(ToolMode mode)
         {
             _activeTool = mode;
+            if (mode != ToolMode.Place) _selectedBuilding = null;
+
             bool isPlacing = mode == ToolMode.Place && _selectedBuilding != null;
-            SetVisible(_hudDock, !isPlacing);
             SetVisible(_placementBar, isPlacing);
 
-            _btnToolMove?.EnableInClassList("dock-tool-btn-active", mode == ToolMode.Move);
-            _btnToolDelete?.EnableInClassList("dock-tool-del-active", mode == ToolMode.Delete);
+            _btnToolMove?.EnableInClassList("tool-slot-active", mode == ToolMode.Move);
+            _btnToolDelete?.EnableInClassList("tool-slot-danger", mode == ToolMode.Delete);
 
+            RebuildHotbarSlots();
             UIEvents.RaiseToolModeChanged(mode);
         }
 
@@ -463,6 +604,7 @@ namespace Factory.UI
 
         public void OpenPause()
         {
+            HideTooltip();
             SetVisible(_shopBackdrop, false);
             SetVisible(_settingsBackdrop, false);
             SetVisible(_accountNoticeBox, false);
@@ -488,6 +630,7 @@ namespace Factory.UI
 
         public void OpenSettings(bool fromPause)
         {
+            HideTooltip();
             _openedSettingsFromPause = fromPause;
             SetVisible(_shopBackdrop, false);
             SetVisible(_pauseBackdrop, false);
@@ -535,10 +678,11 @@ namespace Factory.UI
         private void ToggleMute()
         {
             _isMuted = !_isMuted;
-            if (_btnHudAudio != null)
+            _btnHudAudio?.EnableInClassList("hud-icon-btn-muted", _isMuted);
+            if (_iconHudAudio != null)
             {
-                _btnHudAudio.text = _isMuted ? "✕" : "♪";
-                _btnHudAudio.EnableInClassList("hud-square-btn-muted", _isMuted);
+                _iconHudAudio.EnableInClassList("icon-sound-on", !_isMuted);
+                _iconHudAudio.EnableInClassList("icon-sound-off", _isMuted);
             }
             UpdateAudioLabelsAndApply();
         }
@@ -560,13 +704,13 @@ namespace Factory.UI
         {
             if (_btnToggleFullscreen != null)
             {
-                _btnToggleFullscreen.text = Screen.fullScreen ? "Borderless Fullscreen" : "Windowed";
+                _btnToggleFullscreen.text = Screen.fullScreen ? "Borderless" : "Windowed";
             }
             if (_btnToggleGrid != null)
             {
-                _btnToggleGrid.text = _showGridLines ? "ALWAYS ON" : "HIDDEN";
-                _btnToggleGrid.EnableInClassList("btn-primary", _showGridLines);
-                _btnToggleGrid.EnableInClassList("btn-ghost", !_showGridLines);
+                _btnToggleGrid.text = _showGridLines ? "ON" : "OFF";
+                _btnToggleGrid.EnableInClassList("px-btn-moss", _showGridLines);
+                _btnToggleGrid.EnableInClassList("px-btn-iron", !_showGridLines);
             }
         }
 
@@ -618,6 +762,7 @@ namespace Factory.UI
         private void HandleBalanceChanged(long _)
         {
             RefreshEconomyLabels();
+            RebuildHotbarSlots();
             if (IsVisible(_shopBackdrop)) RebuildShopCards();
         }
 
@@ -635,7 +780,7 @@ namespace Factory.UI
                 _hudRateLabel.text = $"+{EconomyState.FormatRiel(EconomyState.IncomePerSecondRiel)}/s";
 
             if (_pauseStatMachines != null)
-                _pauseStatMachines.text = $"{EconomyState.ActiveMachineCount} Active";
+                _pauseStatMachines.text = EconomyState.ActiveMachineCount.ToString();
         }
 
         // ==================== HELPERS ====================
