@@ -101,6 +101,8 @@ public class MapCamera : MonoBehaviour
         }
     }
 
+
+//end
     private void HandleTouch()
     {
         // 1 finger to drag (Mobile / Touchscreen)
