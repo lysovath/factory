@@ -4,26 +4,15 @@ using UnityEngine.UIElements;
 
 namespace Factory.UI
 {
-    /// <summary>
-    /// Renders crisp pixel-craft world-space machine status bubbles (! OUTPUT FULL / ! NO INPUT)
-    /// and animated floating Riel popups (+600 ៛ / -1,200 ៛) inside the UI Toolkit overlay layer.
-    /// Automatically projects world positions to panel coordinates every LateUpdate.
-    /// </summary>
+    // Shows floating +Riel / -Riel popups and ! OUTPUT FULL / ! NO INPUT bubbles over machines.
     public class UIWorldOverlay : MonoBehaviour
     {
         private class FloatingPopup
         {
-            public Label element;
-            public Vector3 worldOrigin;
+            public Label label;
+            public Vector3 origin;
             public float elapsed;
             public float duration;
-        }
-
-        private class MachineBubble
-        {
-            public Building building;
-            public VisualElement container;
-            public Label label;
         }
 
         private VisualElement _overlayRoot;
@@ -31,90 +20,62 @@ namespace Factory.UI
         private VisualElement _popupsLayer;
 
         private readonly List<FloatingPopup> _popups = new List<FloatingPopup>();
-        private readonly Dictionary<Building, MachineBubble> _bubbles = new Dictionary<Building, MachineBubble>();
-        private readonly List<Building> _cleanupList = new List<Building>();
-
-        private float _bubbleScanTimer;
+        private readonly Dictionary<Building, (VisualElement box, Label text)> _bubbles = new Dictionary<Building, (VisualElement, Label)>();
+        private float _scanTimer;
 
         public void Bind(VisualElement root)
         {
             if (root == null) return;
-            _overlayRoot = root.Q<VisualElement>("world-overlay-layer");
+            _overlayRoot  = root.Q<VisualElement>("world-overlay-layer");
             _bubblesLayer = root.Q<VisualElement>("world-bubbles-container");
-            _popupsLayer = root.Q<VisualElement>("world-popups-container");
+            _popupsLayer  = root.Q<VisualElement>("world-popups-container");
         }
 
-        private void OnEnable()
-        {
-            UIEvents.OnRielPopupRequested += SpawnRielPopup;
-        }
-
-        private void OnDisable()
-        {
-            UIEvents.OnRielPopupRequested -= SpawnRielPopup;
-        }
+        private void OnEnable()  => UIEvents.OnRielPopupRequested += SpawnRielPopup;
+        private void OnDisable() => UIEvents.OnRielPopupRequested -= SpawnRielPopup;
 
         public void SpawnRielPopup(Vector3 worldPos, long deltaRiel)
         {
-            if (_popupsLayer == null || deltaRiel == 0) return;
-
-            bool positive = deltaRiel > 0;
-            string prefix = positive ? "+" : "-";
-            var lbl = new Label($"{prefix}{EconomyState.FormatRiel(System.Math.Abs(deltaRiel))}");
-            lbl.AddToClassList("world-riel-popup");
-            lbl.AddToClassList(positive ? "world-riel-popup-gain" : "world-riel-popup-spend");
-            lbl.pickingMode = PickingMode.Ignore;
-            _popupsLayer.Add(lbl);
-
-            _popups.Add(new FloatingPopup
-            {
-                element = lbl,
-                worldOrigin = worldPos + new Vector3(0f, 0.9f, 0f),
-                elapsed = 0f,
-                duration = 1.15f
-            });
+            if (deltaRiel == 0) return;
+            string sign = deltaRiel > 0 ? "+" : "-";
+            SpawnPopup(worldPos + new Vector3(0f, 0.9f, 0f), $"{sign}{EconomyState.FormatRiel(System.Math.Abs(deltaRiel))}", deltaRiel < 0, 1.15f);
         }
 
         public void SpawnTextToast(Vector3 worldPos, string text, bool isWarning = false)
         {
+            SpawnPopup(worldPos + new Vector3(0f, 1.0f, 0f), text, isWarning, 1.0f);
+        }
+
+        private void SpawnPopup(Vector3 origin, string text, bool isWarning, float duration)
+        {
             if (_popupsLayer == null || string.IsNullOrEmpty(text)) return;
 
-            var lbl = new Label(text);
+            var lbl = new Label(text) { pickingMode = PickingMode.Ignore };
             lbl.AddToClassList("world-riel-popup");
             lbl.AddToClassList(isWarning ? "world-riel-popup-spend" : "world-riel-popup-gain");
-            lbl.pickingMode = PickingMode.Ignore;
             _popupsLayer.Add(lbl);
 
-            _popups.Add(new FloatingPopup
-            {
-                element = lbl,
-                worldOrigin = worldPos + new Vector3(0f, 1.0f, 0f),
-                elapsed = 0f,
-                duration = 1.0f
-            });
+            _popups.Add(new FloatingPopup { label = lbl, origin = origin, duration = duration });
         }
 
         private void LateUpdate()
         {
-            if (_overlayRoot == null || _overlayRoot.panel == null) return;
+            if (_overlayRoot == null || _overlayRoot.panel == null || Camera.main == null) return;
 
-            bool hideOverlay = UIController.Instance != null && UIController.Instance.IsAnyModalOpen;
-            _overlayRoot.EnableInClassList("hidden", hideOverlay);
-            if (hideOverlay) return;
+            bool hide = UIController.Instance != null && UIController.Instance.IsAnyModalOpen;
+            _overlayRoot.EnableInClassList("hidden", hide);
+            if (hide) return;
 
             Camera cam = Camera.main;
-            if (cam == null) return;
-
             UpdatePopups(cam);
 
-            _bubbleScanTimer += Time.unscaledDeltaTime;
-            if (_bubbleScanTimer >= 0.35f)
+            _scanTimer += Time.unscaledDeltaTime;
+            if (_scanTimer >= 0.35f)
             {
-                _bubbleScanTimer = 0f;
-                RefreshMachineBubbles();
+                _scanTimer = 0f;
+                RefreshBubbles();
             }
-
-            PositionMachineBubbles(cam);
+            PositionBubbles(cam);
         }
 
         private void UpdatePopups(Camera cam)
@@ -123,98 +84,74 @@ namespace Factory.UI
             {
                 FloatingPopup p = _popups[i];
                 p.elapsed += Time.unscaledDeltaTime;
-
                 if (p.elapsed >= p.duration)
                 {
-                    p.element.RemoveFromHierarchy();
+                    p.label.RemoveFromHierarchy();
                     _popups.RemoveAt(i);
                     continue;
                 }
 
                 float t = p.elapsed / p.duration;
-                Vector3 worldPos = p.worldOrigin + new Vector3(0f, t * 1.1f, 0f);
-                if (TryWorldToPanel(cam, worldPos, out Vector2 panelPos))
+                if (TryWorldToPanel(cam, p.origin + new Vector3(0f, t * 1.1f, 0f), out Vector2 pos))
                 {
-                    p.element.style.left = panelPos.x;
-                    p.element.style.top = panelPos.y;
-                    p.element.style.opacity = 1f - Mathf.Pow(t, 2.2f);
+                    p.label.style.left = pos.x;
+                    p.label.style.top = pos.y;
+                    p.label.style.opacity = 1f - Mathf.Pow(t, 2.2f);
                 }
             }
         }
 
-        private void RefreshMachineBubbles()
+        private void RefreshBubbles()
         {
             if (_bubblesLayer == null || UIGameplayBridge.Instance == null) return;
 
-            IReadOnlyList<Building> placed = UIGameplayBridge.Instance.PlacedBuildings;
-            var activeSet = new HashSet<Building>();
-
-            for (int i = 0; i < placed.Count; i++)
+            var active = new HashSet<Building>();
+            foreach (Building b in UIGameplayBridge.Instance.PlacedBuildings)
             {
-                Building b = placed[i];
                 if (b == null || !b.gameObject.activeInHierarchy) continue;
+                string alert = GetAlertText(b, out bool isFull);
+                if (string.IsNullOrEmpty(alert)) continue;
 
-                string alertText = GetAlertText(b, out bool isFull);
-                if (string.IsNullOrEmpty(alertText)) continue;
-
-                activeSet.Add(b);
-                if (!_bubbles.TryGetValue(b, out MachineBubble bubble))
+                active.Add(b);
+                if (!_bubbles.TryGetValue(b, out var bubble))
                 {
-                    var box = new VisualElement();
+                    var box = new VisualElement { pickingMode = PickingMode.Ignore };
                     box.AddToClassList("world-status-bubble");
-                    box.pickingMode = PickingMode.Ignore;
-
-                    var lbl = new Label(alertText);
+                    var lbl = new Label(alert) { pickingMode = PickingMode.Ignore };
                     lbl.AddToClassList("world-status-bubble-text");
-                    lbl.pickingMode = PickingMode.Ignore;
                     box.Add(lbl);
-
                     _bubblesLayer.Add(box);
-                    bubble = new MachineBubble { building = b, container = box, label = lbl };
+                    bubble = (box, lbl);
                     _bubbles[b] = bubble;
                 }
 
-                bubble.label.text = alertText;
-                bubble.container.EnableInClassList("world-status-bubble-full", isFull);
-                bubble.container.EnableInClassList("world-status-bubble-empty", !isFull);
+                bubble.text.text = alert;
+                bubble.box.EnableInClassList("world-status-bubble-full", isFull);
+                bubble.box.EnableInClassList("world-status-bubble-empty", !isFull);
             }
 
-            _cleanupList.Clear();
-            foreach (var kv in _bubbles)
-            {
-                if (kv.Key == null || !activeSet.Contains(kv.Key))
-                    _cleanupList.Add(kv.Key);
-            }
+            var toRemove = new List<Building>();
+            foreach (Building b in _bubbles.Keys)
+                if (b == null || !active.Contains(b)) toRemove.Add(b);
 
-            for (int i = 0; i < _cleanupList.Count; i++)
+            foreach (Building dead in toRemove)
             {
-                Building dead = _cleanupList[i];
-                if (_bubbles.TryGetValue(dead, out MachineBubble bubble))
-                {
-                    bubble.container.RemoveFromHierarchy();
-                    _bubbles.Remove(dead);
-                }
+                _bubbles[dead].box.RemoveFromHierarchy();
+                _bubbles.Remove(dead);
             }
         }
 
-        private void PositionMachineBubbles(Camera cam)
+        private void PositionBubbles(Camera cam)
         {
             foreach (var kv in _bubbles)
             {
-                Building b = kv.Key;
-                MachineBubble bubble = kv.Value;
-                if (b == null) continue;
-
-                Vector3 worldAnchor = b.transform.position + new Vector3(0f, 1.35f, 0f);
-                if (TryWorldToPanel(cam, worldAnchor, out Vector2 panelPos))
+                if (kv.Key == null) continue;
+                bool onScreen = TryWorldToPanel(cam, kv.Key.transform.position + new Vector3(0f, 1.35f, 0f), out Vector2 pos);
+                kv.Value.box.style.display = onScreen ? DisplayStyle.Flex : DisplayStyle.None;
+                if (onScreen)
                 {
-                    bubble.container.style.display = DisplayStyle.Flex;
-                    bubble.container.style.left = panelPos.x;
-                    bubble.container.style.top = panelPos.y;
-                }
-                else
-                {
-                    bubble.container.style.display = DisplayStyle.None;
+                    kv.Value.box.style.left = pos.x;
+                    kv.Value.box.style.top = pos.y;
                 }
             }
         }
@@ -222,50 +159,22 @@ namespace Factory.UI
         private static string GetAlertText(Building b, out bool isFull)
         {
             isFull = false;
-            if (b == null) return null;
-
             if (b is UIPlaceholderBuilding sim)
             {
-                if (sim.IsStalledOutputFull)
-                {
-                    isFull = true;
-                    return "! OUTPUT FULL";
-                }
-                if (sim.IsStalledNoInput)
-                {
-                    isFull = false;
-                    return "! NO INPUT";
-                }
+                if (sim.IsStalledOutputFull) { isFull = true; return "! OUTPUT FULL"; }
+                if (sim.IsStalledNoInput) return "! NO INPUT";
                 return null;
             }
-
-            if (b.IsOutputFull)
-            {
-                isFull = true;
-                return "! OUTPUT FULL";
-            }
-
-            if (b is ProcessBuilding proc && !proc.HasInput)
-            {
-                isFull = false;
-                return "! NO INPUT";
-            }
-
+            if (b.IsOutputFull) { isFull = true; return "! OUTPUT FULL"; }
+            if (b is ProcessBuilding proc && !proc.HasInput) return "! NO INPUT";
             return null;
         }
 
         private bool TryWorldToPanel(Camera cam, Vector3 worldPos, out Vector2 panelPos)
         {
-            Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
-            if (screenPos.z < 0f)
-            {
-                panelPos = Vector2.zero;
-                return false;
-            }
-
-            panelPos = RuntimePanelUtils.ScreenToPanel(
-                _overlayRoot.panel,
-                new Vector2(screenPos.x, Screen.height - screenPos.y));
+            Vector3 screen = cam.WorldToScreenPoint(worldPos);
+            if (screen.z < 0f) { panelPos = Vector2.zero; return false; }
+            panelPos = RuntimePanelUtils.ScreenToPanel(_overlayRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
             return true;
         }
     }

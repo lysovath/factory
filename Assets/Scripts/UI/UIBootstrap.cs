@@ -3,17 +3,13 @@ using UnityEngine.UIElements;
 
 namespace Factory.UI
 {
-    /// <summary>
-    /// Automatically mounts the Phase 1 UI when entering Play Mode (Hay Day instant-play flow).
-    /// Zero scene edits required — avoids merge conflicts with teammates' scene branches.
-    /// </summary>
+    // Auto-mounts the UI Toolkit HUD and gameplay helpers when Play Mode starts (zero scene edits needed).
     public static class UIBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InitializeUI()
         {
-            if (Object.FindFirstObjectByType<UIController>() != null)
-                return;
+            if (Object.FindFirstObjectByType<UIController>() != null) return;
 
             VisualTreeAsset uxml = Resources.Load<VisualTreeAsset>("UI/UI");
             if (uxml == null)
@@ -25,16 +21,16 @@ namespace Factory.UI
             var uiRoot = new GameObject("UI_System");
             Object.DontDestroyOnLoad(uiRoot);
 
-            PanelSettings panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
-            panelSettings.name = "RuntimePanelSettings";
-            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            panelSettings.referenceResolution = new Vector2Int(1280, 720);
-            panelSettings.screenMatchMode = PanelScreenMatchMode.Expand;
-            panelSettings.referenceSpritePixelsPerUnit = 100f;
-            panelSettings.sortingOrder = 100;
+            PanelSettings panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.name = "RuntimePanelSettings";
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1280, 720);
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
+            panel.referenceSpritePixelsPerUnit = 100f;
+            panel.sortingOrder = 100;
 
             UIDocument doc = uiRoot.AddComponent<UIDocument>();
-            doc.panelSettings = panelSettings;
+            doc.panelSettings = panel;
             doc.visualTreeAsset = uxml;
 
             StyleSheet uss = Resources.Load<StyleSheet>("UI/UI");
@@ -45,18 +41,16 @@ namespace Factory.UI
                 doc.rootVisualElement.style.flexShrink = 0f;
                 doc.rootVisualElement.style.width = Length.Percent(100);
                 doc.rootVisualElement.style.height = Length.Percent(100);
-
                 if (uss != null && !doc.rootVisualElement.styleSheets.Contains(uss))
-                {
                     doc.rootVisualElement.styleSheets.Add(uss);
-                }
             }
 
-            UIController controller = uiRoot.AddComponent<UIController>();
-            UIWorldOverlay overlay = uiRoot.AddComponent<UIWorldOverlay>();
-            overlay.Bind(doc.rootVisualElement);
+            uiRoot.AddComponent<UIController>();
+            uiRoot.AddComponent<UIWorldOverlay>().Bind(doc.rootVisualElement);
             uiRoot.AddComponent<UIAudioManager>();
             uiRoot.AddComponent<MeadowGroundRenderer>();
+            uiRoot.AddComponent<UICameraController>();
+            uiRoot.AddComponent<UIGridVisuals>();
             uiRoot.AddComponent<UIGameplayBridge>();
         }
     }

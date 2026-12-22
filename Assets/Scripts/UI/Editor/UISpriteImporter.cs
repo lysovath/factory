@@ -39,6 +39,7 @@ namespace Factory.UI.Editor
 
                 string fileName = Path.GetFileNameWithoutExtension(path);
                 Vector4 expectedBorder = GetNineSliceBorder(fileName);
+                float expectedPpu = fileName == "meadow_ground" ? 16f : 100f;
 
                 bool needsFix =
                     importer.textureType != TextureImporterType.Sprite ||
@@ -46,12 +47,12 @@ namespace Factory.UI.Editor
                     importer.filterMode != FilterMode.Point ||
                     importer.textureCompression != TextureImporterCompression.Uncompressed ||
                     importer.mipmapEnabled ||
-                    Mathf.Abs(importer.spritePixelsPerUnit - 100f) > 0.01f ||
+                    Mathf.Abs(importer.spritePixelsPerUnit - expectedPpu) > 0.01f ||
                     importer.spriteBorder != expectedBorder;
 
                 if (needsFix)
                 {
-                    ApplySettings(importer, expectedBorder);
+                    ApplySettings(importer, expectedBorder, expectedPpu);
                     importer.SaveAndReimport();
                     anyReimported = true;
                 }
@@ -71,17 +72,19 @@ namespace Factory.UI.Editor
 
             var importer = (TextureImporter)assetImporter;
             string fileName = Path.GetFileNameWithoutExtension(normalized);
-            ApplySettings(importer, GetNineSliceBorder(fileName));
+            float ppu = fileName == "meadow_ground" ? 16f : 100f;
+            ApplySettings(importer, GetNineSliceBorder(fileName), ppu);
         }
 
-        private static void ApplySettings(TextureImporter importer, Vector4 border)
+        private static void ApplySettings(TextureImporter importer, Vector4 border, float ppu)
         {
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = 100f;
+            importer.spritePixelsPerUnit = ppu;
             importer.filterMode = FilterMode.Point;
             importer.mipmapEnabled = false;
             importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 2048;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
