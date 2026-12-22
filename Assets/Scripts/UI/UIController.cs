@@ -31,6 +31,7 @@ namespace Factory.UI
         private VisualElement _root;
 
         // Main HUD elements
+        private Button _btnCurrencyPill;
         private Label _hudBalanceLabel;
         private Label _hudRateLabel;
         private Label _hudZoomLabel;
@@ -47,6 +48,34 @@ namespace Factory.UI
         private Label _tooltipTitle;
         private Label _tooltipCost;
         private Label _tooltipDesc;
+
+        // Phase 3 + Phase 5: Starter Guide & 4-Tier Factory Milestones
+        private VisualElement _starterGuide;
+        private Label _guideTitleLabel;
+        private VisualElement _guideStepsStarter;
+        private VisualElement _guideMilestoneBox;
+        private Label _milestoneGoalLabel;
+        private VisualElement _milestoneProgressFill;
+        private VisualElement _milestoneToast;
+        private Label _milestoneToastTitle;
+        private Label _milestoneToastSub;
+        private Label _guideChkDrill;
+        private Label _guideChkBelt;
+        private Label _guideChkFurnace;
+        private Label _guideChkDepot;
+        private Button _guideBtnDrill;
+        private Button _guideBtnBelt;
+        private Button _guideBtnFurnace;
+        private Button _guideBtnDepot;
+        private bool _guideDismissed;
+        private int _milestoneTier;
+        private float _milestoneToastTimer;
+        private bool _suppressMilestoneEvaluation;
+        private readonly HashSet<string> _completedGuideIds = new HashSet<string>();
+
+        // Phase 3: Smooth Rolling Riel Counter
+        private double _displayedBalanceRiel = 10000;
+        private float _balanceFlashTimer;
 
         // Placement / Move bar elements
         private VisualElement _placementBar;
@@ -66,8 +95,12 @@ namespace Factory.UI
         private VisualElement _inspectorInputRow;
         private Label _inspectorInputValue;
         private VisualElement _inspectorInputFill;
+        private VisualElement _inspectorProgressRow;
+        private Label _inspectorProgressValue;
+        private VisualElement _inspectorProgressFill;
         private Label _inspectorOutputValue;
         private VisualElement _inspectorOutputFill;
+        private Button _btnInspectorUpgrade;
         private Button _btnInspectorDelete;
 
         // Shop modal elements
@@ -94,6 +127,17 @@ namespace Factory.UI
         private VisualElement _accountBackdrop;
         private VisualElement _accountListContainer;
         private TextField _inputNewAccount;
+
+        // Phase 5: Factory Ledger Modal
+        private VisualElement _ledgerBackdrop;
+        private Label _ledgerStatRate;
+        private Label _ledgerStatEarned;
+        private Label _ledgerStatSold;
+        private Label _ledgerOreSold;
+        private Label _ledgerPlatesSold;
+        private Label _ledgerMachinesProd;
+        private Label _ledgerMachinesLogi;
+        private float _ledgerRefreshTimer;
 
         // Settings modal elements
         private VisualElement _settingsBackdrop;
@@ -132,13 +176,15 @@ namespace Factory.UI
             IsVisible(_pauseBackdrop) ||
             IsVisible(_settingsBackdrop) ||
             IsVisible(_deleteBackdrop) ||
-            IsVisible(_accountBackdrop);
+            IsVisible(_accountBackdrop) ||
+            IsVisible(_ledgerBackdrop);
 
         public ToolMode ActiveTool => _activeTool;
         public BuildingDefinition SelectedBuilding => _selectedBuilding;
         public IReadOnlyList<BuildingDefinition> Catalog => _catalog;
         public int FacingIndex => _facingIndex;
         public float ElapsedPlaySeconds => _elapsedPlaySeconds;
+        public int CurrentMilestoneTier => _milestoneTier;
 
         /// <summary>
         /// Teammates &amp; UIGameplayBridge check this before handling grid clicks
@@ -176,8 +222,12 @@ namespace Factory.UI
             BindVisualTree();
             LoadSavedSettings();
             SubscribeEconomy();
+            UIEvents.OnBuildingPlaced += HandleGuideBuildingPlaced;
+            FactoryIncomeTracker.OnItemSold += HandleItemSold;
+            _displayedBalanceRiel = EconomyState.BalanceRiel;
             RefreshEconomyLabels();
             RefreshAccountLabels();
+            RefreshMilestoneTracker();
             RebuildHotbarSlots();
             RebuildShopCards();
             SetToolMode(ToolMode.Select);
@@ -186,6 +236,8 @@ namespace Factory.UI
         private void OnDisable()
         {
             UnsubscribeEconomy();
+            UIEvents.OnBuildingPlaced -= HandleGuideBuildingPlaced;
+            FactoryIncomeTracker.OnItemSold -= HandleItemSold;
         }
 
         private void OnDestroy()
@@ -208,13 +260,33 @@ namespace Factory.UI
             if (_inspectedBuilding != null && IsVisible(_inspectorDrawer))
             {
                 _inspectorRefreshTimer += Time.unscaledDeltaTime;
-                if (_inspectorRefreshTimer >= 0.25f)
+                if (_inspectorRefreshTimer >= 0.1f)
                 {
                     _inspectorRefreshTimer = 0f;
                     RefreshInspector();
                 }
             }
 
+            if (IsVisible(_ledgerBackdrop))
+            {
+                _ledgerRefreshTimer += Time.unscaledDeltaTime;
+                if (_ledgerRefreshTimer >= 0.25f)
+                {
+                    _ledgerRefreshTimer = 0f;
+                    RefreshLedgerModal();
+                }
+            }
+
+            if (_milestoneToastTimer > 0f)
+            {
+                _milestoneToastTimer -= Time.unscaledDeltaTime;
+                if (_milestoneToastTimer <= 0f)
+                {
+                    SetVisible(_milestoneToast, false);
+                }
+            }
+
+            UpdateAnimatedBalanceCounter();
             HandleShortcuts();
         }
 
@@ -230,6 +302,7 @@ namespace Factory.UI
             _root.style.height = Length.Percent(100);
 
             // HUD
+            _btnCurrencyPill = _root.Q<Button>("currency-pill");
             _hudBalanceLabel = _root.Q<Label>("hud-balance-label");
             _hudRateLabel = _root.Q<Label>("hud-rate-label");
             _hudZoomLabel = _root.Q<Label>("hud-zoom-label");
@@ -241,6 +314,7 @@ namespace Factory.UI
             _btnToolRotate = _root.Q<Button>("btn-tool-rotate");
             _btnToolDelete = _root.Q<Button>("btn-tool-delete");
 
+            _btnCurrencyPill?.RegisterCallback<ClickEvent>(_ => OpenLedger());
             _btnHudAudio?.RegisterCallback<ClickEvent>(_ => ToggleMute());
             _root.Q<Button>("btn-hud-help")?.RegisterCallback<ClickEvent>(_ => OpenSettings(fromPause: false));
             _root.Q<Button>("btn-hud-pause")?.RegisterCallback<ClickEvent>(_ => OpenPause());
@@ -258,6 +332,36 @@ namespace Factory.UI
             _tooltipTitle = _root.Q<Label>("tooltip-title");
             _tooltipCost = _root.Q<Label>("tooltip-cost");
             _tooltipDesc = _root.Q<Label>("tooltip-desc");
+
+            // Phase 3 + Phase 5: Starter Guide & Milestones
+            _starterGuide = _root.Q<VisualElement>("starter-guide");
+            _guideTitleLabel = _root.Q<Label>("guide-title-label");
+            _guideStepsStarter = _root.Q<VisualElement>("guide-steps-starter");
+            _guideMilestoneBox = _root.Q<VisualElement>("guide-milestone-box");
+            _milestoneGoalLabel = _root.Q<Label>("milestone-goal-label");
+            _milestoneProgressFill = _root.Q<VisualElement>("milestone-progress-fill");
+            _milestoneToast = _root.Q<VisualElement>("milestone-toast");
+            _milestoneToastTitle = _root.Q<Label>("milestone-toast-title");
+            _milestoneToastSub = _root.Q<Label>("milestone-toast-sub");
+            _guideChkDrill = _root.Q<Label>("guide-chk-drill");
+            _guideChkBelt = _root.Q<Label>("guide-chk-belt");
+            _guideChkFurnace = _root.Q<Label>("guide-chk-furnace");
+            _guideChkDepot = _root.Q<Label>("guide-chk-depot");
+            _guideBtnDrill = _root.Q<Button>("guide-step-drill");
+            _guideBtnBelt = _root.Q<Button>("guide-step-belt");
+            _guideBtnFurnace = _root.Q<Button>("guide-step-furnace");
+            _guideBtnDepot = _root.Q<Button>("guide-step-depot");
+
+            _root.Q<Button>("btn-close-guide")?.RegisterCallback<ClickEvent>(_ =>
+            {
+                _guideDismissed = true;
+                SetVisible(_starterGuide, false);
+                UIAudioManager.Instance?.PlaySfx(UISfxType.Click);
+            });
+            _guideBtnDrill?.RegisterCallback<ClickEvent>(_ => SelectCatalogById("burner_drill"));
+            _guideBtnBelt?.RegisterCallback<ClickEvent>(_ => SelectCatalogById("conveyor_belt"));
+            _guideBtnFurnace?.RegisterCallback<ClickEvent>(_ => SelectCatalogById("stone_furnace"));
+            _guideBtnDepot?.RegisterCallback<ClickEvent>(_ => SelectCatalogById("selling_depot"));
 
             BindToolHover(_btnOpenShop, "Build Catalog", "[B]", "Browse all machines by category.");
             BindToolHover(_btnToolMove, "Move Building", "[M]", "Click a placed building to reposition it for free.");
@@ -283,11 +387,19 @@ namespace Factory.UI
             _inspectorInputRow = _root.Q<VisualElement>("inspector-input-row");
             _inspectorInputValue = _root.Q<Label>("inspector-input-value");
             _inspectorInputFill = _root.Q<VisualElement>("inspector-input-fill");
+            _inspectorProgressRow = _root.Q<VisualElement>("inspector-progress-row");
+            _inspectorProgressValue = _root.Q<Label>("inspector-progress-value");
+            _inspectorProgressFill = _root.Q<VisualElement>("inspector-progress-fill");
             _inspectorOutputValue = _root.Q<Label>("inspector-output-value");
             _inspectorOutputFill = _root.Q<VisualElement>("inspector-output-fill");
+            _btnInspectorUpgrade = _root.Q<Button>("btn-inspector-upgrade");
             _btnInspectorDelete = _root.Q<Button>("btn-inspector-delete");
 
             _root.Q<Button>("btn-close-inspector")?.RegisterCallback<ClickEvent>(_ => UIGameplayBridge.Instance?.ClearInspection());
+            _btnInspectorUpgrade?.RegisterCallback<ClickEvent>(_ =>
+            {
+                if (_inspectedBuilding != null) UIGameplayBridge.Instance?.TryUpgradeBuilding(_inspectedBuilding);
+            });
             _root.Q<Button>("btn-inspector-move")?.RegisterCallback<ClickEvent>(_ =>
             {
                 if (_inspectedBuilding != null) UIGameplayBridge.Instance?.StartMovingBuilding(_inspectedBuilding);
@@ -343,6 +455,17 @@ namespace Factory.UI
             _root.Q<Button>("btn-close-account")?.RegisterCallback<ClickEvent>(_ => CloseAccountModal());
             _root.Q<Button>("btn-create-account")?.RegisterCallback<ClickEvent>(_ => CreateAccountFromInput());
 
+            // Phase 5: Factory Ledger Modal
+            _ledgerBackdrop = _root.Q<VisualElement>("ledger-modal-backdrop");
+            _ledgerStatRate = _root.Q<Label>("ledger-stat-rate");
+            _ledgerStatEarned = _root.Q<Label>("ledger-stat-earned");
+            _ledgerStatSold = _root.Q<Label>("ledger-stat-sold");
+            _ledgerOreSold = _root.Q<Label>("ledger-ore-sold");
+            _ledgerPlatesSold = _root.Q<Label>("ledger-plates-sold");
+            _ledgerMachinesProd = _root.Q<Label>("ledger-machines-prod");
+            _ledgerMachinesLogi = _root.Q<Label>("ledger-machines-logi");
+            _root.Q<Button>("btn-close-ledger")?.RegisterCallback<ClickEvent>(_ => CloseLedger());
+
             // Settings Modal
             _settingsBackdrop = _root.Q<VisualElement>("settings-modal-backdrop");
             _sliderMaster = _root.Q<Slider>("slider-vol-master");
@@ -379,6 +502,7 @@ namespace Factory.UI
             _tabButtons[category] = btn;
             btn.RegisterCallback<ClickEvent>(_ =>
             {
+                UIAudioManager.Instance?.PlaySfx(UISfxType.Click);
                 _selectedCategory = category;
                 UpdateTabVisuals();
                 RebuildShopCards();
@@ -397,6 +521,7 @@ namespace Factory.UI
                     if (IsVisible(_deleteBackdrop)) CloseDeleteConfirmation();
                     else if (IsVisible(_accountBackdrop)) CloseAccountModal();
                     else if (IsVisible(_settingsBackdrop)) CloseSettings();
+                    else if (IsVisible(_ledgerBackdrop)) CloseLedger();
                     else if (IsVisible(_shopBackdrop)) CloseShop();
                     else if (IsVisible(_pauseBackdrop)) ClosePause();
                     else if (_activeTool == ToolMode.Place || (UIGameplayBridge.Instance != null && UIGameplayBridge.Instance.IsMovingExisting))
@@ -425,12 +550,19 @@ namespace Factory.UI
                 if (IsAnyModalOpen)
                 {
                     if (kb.bKey.wasPressedThisFrame && IsVisible(_shopBackdrop)) CloseShop();
+                    else if (kb.pKey.wasPressedThisFrame && IsVisible(_ledgerBackdrop)) CloseLedger();
                     return;
                 }
 
                 if (kb.bKey.wasPressedThisFrame)
                 {
                     OpenShop();
+                    return;
+                }
+
+                if (kb.pKey.wasPressedThisFrame)
+                {
+                    OpenLedger();
                     return;
                 }
 
@@ -560,10 +692,12 @@ namespace Factory.UI
         public void OpenShop()
         {
             HideTooltip();
+            UIAudioManager.Instance?.PlaySfx(UISfxType.OpenModal);
             SetVisible(_pauseBackdrop, false);
             SetVisible(_settingsBackdrop, false);
             SetVisible(_accountBackdrop, false);
             SetVisible(_deleteBackdrop, false);
+            SetVisible(_ledgerBackdrop, false);
             RefreshEconomyLabels();
             UpdateTabVisuals();
             RebuildShopCards();
@@ -663,13 +797,218 @@ namespace Factory.UI
 
         public void SelectBuildingForPlacement(BuildingDefinition def)
         {
-            if (def == null || !EconomyState.CanAfford(def.costRiel)) return;
+            if (def == null) return;
+            if (!EconomyState.CanAfford(def.costRiel))
+            {
+                UIAudioManager.Instance?.PlaySfx(UISfxType.Error);
+                return;
+            }
+            UIAudioManager.Instance?.PlaySfx(UISfxType.Click);
             _movingBannerDef = null;
             _selectedBuilding = def;
             CloseShop();
             SetToolMode(ToolMode.Place);
             UpdatePlacementBar();
             UIEvents.RaiseBuildingSelected(def);
+        }
+
+        private void SelectCatalogById(string id)
+        {
+            if (_catalog == null) return;
+            for (int i = 0; i < _catalog.Count; i++)
+            {
+                if (_catalog[i].id == id)
+                {
+                    SelectBuildingForPlacement(_catalog[i]);
+                    return;
+                }
+            }
+        }
+
+        private void HandleGuideBuildingPlaced(Building _, Vector2Int __, BuildingDefinition def)
+        {
+            if (def == null) return;
+            _completedGuideIds.Add(def.id);
+            EvaluateMilestones();
+            RefreshMilestoneTracker();
+        }
+
+        private void HandleItemSold(SimItemKind _, long __)
+        {
+            EvaluateMilestones();
+            RefreshMilestoneTracker();
+        }
+
+        public void BeginAccountLoad()
+        {
+            _suppressMilestoneEvaluation = true;
+        }
+
+        public void SyncMilestonesFromAccount(int savedTier, IReadOnlyList<Building> placed)
+        {
+            _milestoneTier = Mathf.Clamp(savedTier, 0, 4);
+            _completedGuideIds.Clear();
+            if (placed != null)
+            {
+                for (int i = 0; i < placed.Count; i++)
+                {
+                    PlacedBuildingMeta meta = placed[i] != null ? placed[i].GetComponent<PlacedBuildingMeta>() : null;
+                    if (meta != null && !string.IsNullOrEmpty(meta.definitionId))
+                        _completedGuideIds.Add(meta.definitionId);
+                }
+            }
+
+            _displayedBalanceRiel = EconomyState.BalanceRiel;
+            _balanceFlashTimer = 0f;
+            _hudBalanceLabel?.RemoveFromClassList("ledger-value-flash");
+            _milestoneToastTimer = 0f;
+            SetVisible(_milestoneToast, false);
+            _guideDismissed = _milestoneTier >= 4;
+            SetVisible(_starterGuide, !_guideDismissed);
+            _suppressMilestoneEvaluation = false;
+            RefreshEconomyLabels();
+            RefreshMilestoneTracker();
+        }
+
+        private void EvaluateMilestones()
+        {
+            if (_suppressMilestoneEvaluation) return;
+            bool advanced = false;
+
+            while (_milestoneTier < 4)
+            {
+                if (_milestoneTier == 0)
+                {
+                    bool allStarter = _completedGuideIds.Contains("burner_drill") &&
+                                      _completedGuideIds.Contains("conveyor_belt") &&
+                                      _completedGuideIds.Contains("stone_furnace") &&
+                                      _completedGuideIds.Contains("selling_depot");
+                    if (!allStarter) break;
+                    CompleteMilestone(1, 1000, "MILESTONE 1 COMPLETE!", "First Factory Line  •  +1,000 ៛");
+                    advanced = true;
+                }
+                else if (_milestoneTier == 1)
+                {
+                    if (FactoryIncomeTracker.TotalPlatesSold < 10) break;
+                    CompleteMilestone(2, 2500, "MILESTONE 2 COMPLETE!", "10 Iron Plates Sold  •  +2,500 ៛");
+                    advanced = true;
+                }
+                else if (_milestoneTier == 2)
+                {
+                    if (EconomyState.IncomePerSecondRiel < 100) break;
+                    CompleteMilestone(3, 5000, "MILESTONE 3 COMPLETE!", "100 ៛/s Income Rate  •  +5,000 ៛");
+                    advanced = true;
+                }
+                else if (_milestoneTier == 3)
+                {
+                    if (EconomyState.ActiveMachineCount < 15) break;
+                    CompleteMilestone(4, 10000, "ALL MILESTONES COMPLETE!", "Master Factory  •  +10,000 ៛");
+                    _guideDismissed = true;
+                    SetVisible(_starterGuide, false);
+                    advanced = true;
+                }
+            }
+
+            if (advanced)
+            {
+                UIGameplayBridge.Instance?.SaveActiveAccount();
+            }
+        }
+
+        private void CompleteMilestone(int nextTier, long rewardRiel, string title, string subtitle)
+        {
+            _milestoneTier = nextTier;
+            EconomyState.AddRiel(rewardRiel);
+            UIAudioManager.Instance?.PlaySfx(UISfxType.Coin, 0.02f);
+            ShowMilestoneToast(title, subtitle);
+        }
+
+        private void ShowMilestoneToast(string title, string subtitle)
+        {
+            if (_milestoneToastTitle != null) _milestoneToastTitle.text = title;
+            if (_milestoneToastSub != null) _milestoneToastSub.text = subtitle;
+            SetVisible(_milestoneToast, true);
+            _milestoneToastTimer = 3.8f;
+        }
+
+        private void RefreshMilestoneTracker()
+        {
+            if (_milestoneTier >= 4)
+            {
+                SetVisible(_starterGuide, false);
+                return;
+            }
+
+            if (!_guideDismissed)
+                SetVisible(_starterGuide, true);
+
+            bool isStarter = _milestoneTier == 0;
+            SetVisible(_guideStepsStarter, isStarter);
+            SetVisible(_guideMilestoneBox, !isStarter);
+
+            if (isStarter)
+            {
+                if (_guideTitleLabel != null) _guideTitleLabel.text = "MILESTONE 1 • +1,000 ៛";
+                UpdateGuideStep(_guideBtnDrill, _guideChkDrill, _completedGuideIds.Contains("burner_drill"));
+                UpdateGuideStep(_guideBtnBelt, _guideChkBelt, _completedGuideIds.Contains("conveyor_belt"));
+                UpdateGuideStep(_guideBtnFurnace, _guideChkFurnace, _completedGuideIds.Contains("stone_furnace"));
+                UpdateGuideStep(_guideBtnDepot, _guideChkDepot, _completedGuideIds.Contains("selling_depot"));
+            }
+            else if (_milestoneTier == 1)
+            {
+                int plates = FactoryIncomeTracker.TotalPlatesSold;
+                if (_guideTitleLabel != null) _guideTitleLabel.text = "MILESTONE 2 • +2,500 ៛";
+                if (_milestoneGoalLabel != null) _milestoneGoalLabel.text = $"Sell 10 Iron Plates ({Mathf.Min(plates, 10)} / 10)";
+                if (_milestoneProgressFill != null) _milestoneProgressFill.style.width = Length.Percent(Mathf.Clamp01(plates / 10f) * 100f);
+            }
+            else if (_milestoneTier == 2)
+            {
+                long rate = EconomyState.IncomePerSecondRiel;
+                if (_guideTitleLabel != null) _guideTitleLabel.text = "MILESTONE 3 • +5,000 ៛";
+                if (_milestoneGoalLabel != null) _milestoneGoalLabel.text = $"Reach 100 ៛/s Income ({Mathf.Min((int)rate, 100)} / 100)";
+                if (_milestoneProgressFill != null) _milestoneProgressFill.style.width = Length.Percent(Mathf.Clamp01(rate / 100f) * 100f);
+            }
+            else if (_milestoneTier == 3)
+            {
+                int machines = EconomyState.ActiveMachineCount;
+                if (_guideTitleLabel != null) _guideTitleLabel.text = "MILESTONE 4 • +10,000 ៛";
+                if (_milestoneGoalLabel != null) _milestoneGoalLabel.text = $"Run 15 Machines ({Mathf.Min(machines, 15)} / 15)";
+                if (_milestoneProgressFill != null) _milestoneProgressFill.style.width = Length.Percent(Mathf.Clamp01(machines / 15f) * 100f);
+            }
+        }
+
+        private static void UpdateGuideStep(Button row, Label chk, bool done)
+        {
+            if (chk != null)
+            {
+                chk.text = done ? "[✓]" : "[ ]";
+                chk.EnableInClassList("guide-chk-done", done);
+            }
+            row?.EnableInClassList("guide-step-done", done);
+        }
+
+        private void UpdateAnimatedBalanceCounter()
+        {
+            long target = EconomyState.BalanceRiel;
+            if (Math.Abs(_displayedBalanceRiel - target) > 0.5)
+            {
+                double diff = target - _displayedBalanceRiel;
+                double step = diff * Math.Min(1.0, Time.unscaledDeltaTime * 14.0);
+                if (Math.Abs(step) < 1.0) step = Math.Sign(diff);
+                _displayedBalanceRiel += step;
+                if (Math.Abs(target - _displayedBalanceRiel) < 1.5)
+                    _displayedBalanceRiel = target;
+
+                if (_hudBalanceLabel != null)
+                    _hudBalanceLabel.text = EconomyState.FormatRiel((long)Math.Round(_displayedBalanceRiel));
+            }
+
+            if (_balanceFlashTimer > 0f)
+            {
+                _balanceFlashTimer -= Time.unscaledDeltaTime;
+                if (_balanceFlashTimer <= 0f)
+                    _hudBalanceLabel?.RemoveFromClassList("ledger-value-flash");
+            }
         }
 
         public void CancelPlacement()
@@ -753,8 +1092,17 @@ namespace Factory.UI
             Vector2Int pos = _inspectedBuilding.GridPosition;
             int dirIdx = Mathf.Abs((int)_inspectedBuilding.FacingDirection) % FacingLabels.Length;
 
-            if (_inspectorName != null) _inspectorName.text = displayName;
-            if (_inspectorMeta != null) _inspectorMeta.text = $"{categoryText} • ({pos.x}, {pos.y})";
+            UIPlaceholderBuilding sim = _inspectedBuilding as UIPlaceholderBuilding;
+            int level = sim != null ? sim.UpgradeLevel : 1;
+            string stars = (sim != null && !sim.IsDepot && level >= 3) ? " ★★" : ((sim != null && !sim.IsDepot && level == 2) ? " ★" : "");
+
+            if (_inspectorName != null) _inspectorName.text = displayName + stars;
+            if (_inspectorMeta != null)
+            {
+                _inspectorMeta.text = (sim != null && !sim.IsDepot)
+                    ? $"{categoryText} • LV.{level} ({sim.SpeedMultiplier:0.##}x) • ({pos.x}, {pos.y})"
+                    : $"{categoryText} • ({pos.x}, {pos.y})";
+            }
             if (_inspectorFacingLabel != null) _inspectorFacingLabel.text = $"FACING: {FacingLabels[dirIdx].ToUpperInvariant()}";
 
             if (_inspectorSprite != null && _inspectedDef != null)
@@ -763,18 +1111,31 @@ namespace Factory.UI
                 _inspectorSprite.style.backgroundImage = icon != null ? new StyleBackground(icon) : StyleKeyword.None;
             }
 
+            // Live Status & Buffers
+            bool isOutputFull = sim != null ? sim.IsStalledOutputFull : _inspectedBuilding.IsOutputFull;
+            bool hasOutput = sim != null ? sim.OutputCount > 0 : _inspectedBuilding.HasOutput;
+            bool isProcessor = sim != null ? sim.IsFurnace : (_inspectedBuilding is ProcessBuilding);
+            ProcessBuilding proc = _inspectedBuilding as ProcessBuilding;
+
             if (_inspectorRoleLabel != null)
             {
-                _inspectorRoleLabel.text = _inspectedDef != null
-                    ? _inspectedDef.description
-                    : "Active factory machine.";
+                if (sim != null && sim.IsDrill)
+                {
+                    _inspectorRoleLabel.text = sim.IsOnOreDeposit
+                        ? "RICH ORE DEPOSIT (2x Speed) — Extracts Raw Iron Ore."
+                        : "Extracts Raw Iron Ore (place on blue ore veins for 2x speed).";
+                }
+                else if (sim != null && sim.IsDepot)
+                {
+                    _inspectorRoleLabel.text = $"Sells Ore (+50 ៛) & Iron Plates (+160 ៛).\nSold: {sim.TotalSoldCount}  •  Earned: {EconomyState.FormatRiel(sim.TotalEarnedRiel)}";
+                }
+                else
+                {
+                    _inspectorRoleLabel.text = _inspectedDef != null
+                        ? _inspectedDef.description
+                        : "Active factory machine.";
+                }
             }
-
-            // Live Status & Buffers
-            bool isOutputFull = _inspectedBuilding.IsOutputFull;
-            bool hasOutput = _inspectedBuilding.HasOutput;
-            bool isProcessor = _inspectedBuilding is ProcessBuilding;
-            ProcessBuilding proc = _inspectedBuilding as ProcessBuilding;
 
             string statusText = "RUNNING";
             string dotClass = "status-dot-running";
@@ -783,7 +1144,12 @@ namespace Factory.UI
                 statusText = "OUTPUT FULL";
                 dotClass = "status-dot-error";
             }
-            else if (isProcessor && !proc.HasInput)
+            else if (sim != null && sim.IsStalledNoInput)
+            {
+                statusText = "NO INPUT";
+                dotClass = "status-dot-warn";
+            }
+            else if (sim == null && isProcessor && proc != null && !proc.HasInput)
             {
                 statusText = "NO INPUT";
                 dotClass = "status-dot-warn";
@@ -799,27 +1165,97 @@ namespace Factory.UI
 
             // Input buffer row (shown for Processing machines)
             SetVisible(_inspectorInputRow, isProcessor);
-            if (isProcessor && proc != null)
+            if (isProcessor)
             {
-                float inPct = proc.IsInputFull ? 100f : (proc.HasInput ? 50f : 0f);
-                if (_inspectorInputValue != null)
-                    _inspectorInputValue.text = proc.IsInputFull ? "FULL" : (proc.HasInput ? "ACTIVE" : "EMPTY");
-                if (_inspectorInputFill != null)
-                    _inspectorInputFill.style.width = Length.Percent(inPct);
+                if (sim != null)
+                {
+                    float inPct = sim.InputCapacity > 0 ? (sim.InputCount * 100f / sim.InputCapacity) : 0f;
+                    if (_inspectorInputValue != null)
+                        _inspectorInputValue.text = $"{sim.InputCount} / {sim.InputCapacity}";
+                    if (_inspectorInputFill != null)
+                        _inspectorInputFill.style.width = Length.Percent(inPct);
+                }
+                else if (proc != null)
+                {
+                    float inPct = proc.IsInputFull ? 100f : (proc.HasInput ? 50f : 0f);
+                    if (_inspectorInputValue != null)
+                        _inspectorInputValue.text = proc.IsInputFull ? "FULL" : (proc.HasInput ? "ACTIVE" : "EMPTY");
+                    if (_inspectorInputFill != null)
+                        _inspectorInputFill.style.width = Length.Percent(inPct);
+                }
             }
 
-            // Output buffer row
-            float outPct = isOutputFull ? 100f : (hasOutput ? 50f : 0f);
-            if (_inspectorOutputValue != null)
-                _inspectorOutputValue.text = isOutputFull ? "FULL" : (hasOutput ? "READY" : "EMPTY");
-            if (_inspectorOutputFill != null)
+            // Live Cycle Progress row (shown for working machines, hidden for instant Selling Depot)
+            bool showProgress = sim != null && !sim.IsDepot;
+            SetVisible(_inspectorProgressRow, showProgress);
+            if (showProgress)
             {
-                _inspectorOutputFill.style.width = Length.Percent(outPct);
-                _inspectorOutputFill.EnableInClassList("buffer-fill-full", isOutputFull);
-                _inspectorOutputFill.EnableInClassList("buffer-fill-moss", !isOutputFull);
+                float progPct = Mathf.Clamp01(sim.ProgressNormalized) * 100f;
+                if (_inspectorProgressValue != null)
+                    _inspectorProgressValue.text = $"{Mathf.RoundToInt(progPct)}%";
+                if (_inspectorProgressFill != null)
+                    _inspectorProgressFill.style.width = Length.Percent(progPct);
             }
 
-            long refund = EconomyState.CalculateDeleteRefund(_inspectedCostRiel);
+            // Output buffer row (hide for Selling Depot since it sells immediately)
+            VisualElement outputRow = _root?.Q<VisualElement>("inspector-output-row");
+            bool showOutput = sim == null || sim.OutputCapacity > 0;
+            SetVisible(outputRow, showOutput);
+            if (showOutput)
+            {
+                if (sim != null)
+                {
+                    float outPct = sim.OutputCapacity > 0 ? (sim.OutputCount * 100f / sim.OutputCapacity) : 0f;
+                    if (_inspectorOutputValue != null)
+                        _inspectorOutputValue.text = $"{sim.OutputCount} / {sim.OutputCapacity}";
+                    if (_inspectorOutputFill != null)
+                    {
+                        _inspectorOutputFill.style.width = Length.Percent(outPct);
+                        _inspectorOutputFill.EnableInClassList("buffer-fill-full", isOutputFull);
+                        _inspectorOutputFill.EnableInClassList("buffer-fill-moss", !isOutputFull);
+                    }
+                }
+                else
+                {
+                    float outPct = isOutputFull ? 100f : (hasOutput ? 50f : 0f);
+                    if (_inspectorOutputValue != null)
+                        _inspectorOutputValue.text = isOutputFull ? "FULL" : (hasOutput ? "READY" : "EMPTY");
+                    if (_inspectorOutputFill != null)
+                    {
+                        _inspectorOutputFill.style.width = Length.Percent(outPct);
+                        _inspectorOutputFill.EnableInClassList("buffer-fill-full", isOutputFull);
+                        _inspectorOutputFill.EnableInClassList("buffer-fill-moss", !isOutputFull);
+                    }
+                }
+            }
+
+            // Upgrade button (Lv.1 -> Lv.2 -> Lv.3 speed boost; hidden for instant Selling Depot)
+            bool showUpgrade = sim != null && !sim.IsDepot;
+            SetVisible(_btnInspectorUpgrade, showUpgrade);
+            if (showUpgrade && _btnInspectorUpgrade != null)
+            {
+                if (sim.CanUpgrade)
+                {
+                    long baseCost = _inspectedDef != null ? _inspectedDef.costRiel : _inspectedBuilding.BuildCost;
+                    long upgradeCost = sim.GetNextUpgradeCostRiel(baseCost);
+                    bool canAfford = EconomyState.CanAfford(upgradeCost);
+                    _btnInspectorUpgrade.text = $"UPGRADE LV.{sim.UpgradeLevel + 1}  ({EconomyState.FormatRiel(upgradeCost)})";
+                    _btnInspectorUpgrade.SetEnabled(canAfford);
+                    _btnInspectorUpgrade.EnableInClassList("px-btn-copper", canAfford);
+                    _btnInspectorUpgrade.EnableInClassList("px-btn-disabled", !canAfford);
+                }
+                else
+                {
+                    _btnInspectorUpgrade.text = $"MAX LEVEL (LV.{UIPlaceholderBuilding.MaxUpgradeLevel})";
+                    _btnInspectorUpgrade.SetEnabled(false);
+                    _btnInspectorUpgrade.EnableInClassList("px-btn-copper", false);
+                    _btnInspectorUpgrade.EnableInClassList("px-btn-disabled", true);
+                }
+            }
+
+            PlacedBuildingMeta meta = _inspectedBuilding.GetComponent<PlacedBuildingMeta>();
+            long totalInvested = (meta != null && meta.costRiel > 0) ? meta.costRiel : _inspectedCostRiel;
+            long refund = EconomyState.CalculateDeleteRefund(totalInvested);
             if (_btnInspectorDelete != null)
                 _btnInspectorDelete.text = $"DELETE  (+{EconomyState.FormatRiel(refund)})";
         }
@@ -873,6 +1309,7 @@ namespace Factory.UI
             SetVisible(_pauseBackdrop, false);
             SetVisible(_shopBackdrop, false);
             SetVisible(_settingsBackdrop, false);
+            SetVisible(_ledgerBackdrop, false);
             RebuildAccountList();
             if (_inputNewAccount != null) _inputNewAccount.value = "";
             SetVisible(_accountBackdrop, true);
@@ -952,6 +1389,54 @@ namespace Factory.UI
             RefreshAccountLabels();
         }
 
+        // ==================== FACTORY LEDGER MODAL ([P]) ====================
+
+        public void OpenLedger()
+        {
+            HideTooltip();
+            UIAudioManager.Instance?.PlaySfx(UISfxType.OpenModal);
+            SetVisible(_shopBackdrop, false);
+            SetVisible(_pauseBackdrop, false);
+            SetVisible(_settingsBackdrop, false);
+            SetVisible(_accountBackdrop, false);
+            SetVisible(_deleteBackdrop, false);
+            _ledgerRefreshTimer = 0f;
+            RefreshLedgerModal();
+            SetVisible(_ledgerBackdrop, true);
+        }
+
+        public void CloseLedger()
+        {
+            UIAudioManager.Instance?.PlaySfx(UISfxType.Click);
+            SetVisible(_ledgerBackdrop, false);
+        }
+
+        private void RefreshLedgerModal()
+        {
+            if (_ledgerStatRate != null)
+                _ledgerStatRate.text = $"+{EconomyState.FormatRiel(EconomyState.IncomePerSecondRiel)}/s";
+            if (_ledgerStatEarned != null)
+                _ledgerStatEarned.text = EconomyState.FormatRiel(FactoryIncomeTracker.TotalEarnedRiel);
+            if (_ledgerStatSold != null)
+                _ledgerStatSold.text = FactoryIncomeTracker.TotalItemsSold.ToString("N0");
+            if (_ledgerOreSold != null)
+                _ledgerOreSold.text = FactoryIncomeTracker.TotalOreSold.ToString("N0");
+            if (_ledgerPlatesSold != null)
+                _ledgerPlatesSold.text = FactoryIncomeTracker.TotalPlatesSold.ToString("N0");
+
+            UIGameplayBridge bridge = UIGameplayBridge.Instance;
+            int drills = bridge != null ? bridge.GetMachineCountById("burner_drill") : 0;
+            int furnaces = bridge != null ? bridge.GetMachineCountById("stone_furnace") : 0;
+            int belts = bridge != null ? bridge.GetMachineCountById("conveyor_belt") : 0;
+            int inserters = bridge != null ? bridge.GetMachineCountById("inserter") : 0;
+            int depots = bridge != null ? bridge.GetMachineCountById("selling_depot") : 0;
+
+            if (_ledgerMachinesProd != null)
+                _ledgerMachinesProd.text = $"{drills} / {furnaces}";
+            if (_ledgerMachinesLogi != null)
+                _ledgerMachinesLogi.text = $"{belts} / {inserters} / {depots}";
+        }
+
         // ==================== TOOLS, ROTATE & ZOOM ====================
 
         private void ToggleTool(ToolMode mode)
@@ -1025,11 +1510,13 @@ namespace Factory.UI
         public void OpenPause()
         {
             HideTooltip();
+            UIAudioManager.Instance?.PlaySfx(UISfxType.OpenModal);
             UIGameplayBridge.Instance?.SaveActiveAccount();
             SetVisible(_shopBackdrop, false);
             SetVisible(_settingsBackdrop, false);
             SetVisible(_accountBackdrop, false);
             SetVisible(_deleteBackdrop, false);
+            SetVisible(_ledgerBackdrop, false);
             RefreshEconomyLabels();
             RefreshAccountLabels();
             if (_pauseStatTime != null) _pauseStatTime.text = FormatPlaytime(_elapsedPlaySeconds);
@@ -1038,17 +1525,20 @@ namespace Factory.UI
 
         public void ClosePause()
         {
+            UIAudioManager.Instance?.PlaySfx(UISfxType.Click);
             SetVisible(_pauseBackdrop, false);
         }
 
         public void OpenSettings(bool fromPause)
         {
             HideTooltip();
+            UIAudioManager.Instance?.PlaySfx(UISfxType.OpenModal);
             _openedSettingsFromPause = fromPause;
             SetVisible(_shopBackdrop, false);
             SetVisible(_pauseBackdrop, false);
             SetVisible(_accountBackdrop, false);
             SetVisible(_deleteBackdrop, false);
+            SetVisible(_ledgerBackdrop, false);
             SetVisible(_settingsBackdrop, true);
         }
 
@@ -1185,18 +1675,33 @@ namespace Factory.UI
 
         private void HandleBalanceChanged(long _)
         {
+            _balanceFlashTimer = 0.35f;
+            _hudBalanceLabel?.AddToClassList("ledger-value-flash");
             RefreshEconomyLabels();
             RebuildHotbarSlots();
             if (IsVisible(_shopBackdrop)) RebuildShopCards();
+            if (_inspectedBuilding != null && IsVisible(_inspectorDrawer)) RefreshInspector();
         }
 
-        private void HandleIncomeRateChanged(long _) => RefreshEconomyLabels();
-        private void HandleMachineCountChanged(int _) => RefreshEconomyLabels();
+        private void HandleIncomeRateChanged(long _)
+        {
+            RefreshEconomyLabels();
+            EvaluateMilestones();
+            RefreshMilestoneTracker();
+        }
+
+        private void HandleMachineCountChanged(int _)
+        {
+            RefreshEconomyLabels();
+            EvaluateMilestones();
+            RefreshMilestoneTracker();
+        }
 
         private void RefreshEconomyLabels()
         {
             string formatted = EconomyState.FormatRiel(EconomyState.BalanceRiel);
-            if (_hudBalanceLabel != null) _hudBalanceLabel.text = formatted;
+            if (_hudBalanceLabel != null && Math.Abs(_displayedBalanceRiel - EconomyState.BalanceRiel) < 1.5)
+                _hudBalanceLabel.text = formatted;
             if (_shopBalanceLabel != null) _shopBalanceLabel.text = formatted;
             if (_pauseStatBalance != null) _pauseStatBalance.text = formatted;
 

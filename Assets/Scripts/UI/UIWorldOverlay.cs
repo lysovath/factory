@@ -224,6 +224,21 @@ namespace Factory.UI
             isFull = false;
             if (b == null) return null;
 
+            if (b is UIPlaceholderBuilding sim)
+            {
+                if (sim.IsStalledOutputFull)
+                {
+                    isFull = true;
+                    return "! OUTPUT FULL";
+                }
+                if (sim.IsStalledNoInput)
+                {
+                    isFull = false;
+                    return "! NO INPUT";
+                }
+                return null;
+            }
+
             if (b.IsOutputFull)
             {
                 isFull = true;

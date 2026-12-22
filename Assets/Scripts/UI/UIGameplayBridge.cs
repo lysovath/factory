@@ -34,6 +34,8 @@ namespace Factory.UI
         private Material _lineMaterial;
         private LineRenderer _hoverDiamond;
         private LineRenderer _selectedDiamond;
+        private LineRenderer _facingArrowShaft;
+        private LineRenderer _facingArrowHead;
         private GameObject _gridOverlayRoot;
 
         // Placement & Move ghost state
@@ -46,6 +48,8 @@ namespace Factory.UI
         private bool _ghostFollowPointer;
         private Vector2 _ghostStartMousePos;
         private int _ghostSpawnFrame;
+        private bool _isPaintingBelts;
+        private Vector2Int _lastPaintedCell = new Vector2Int(int.MinValue, int.MinValue);
 
         // Moving an existing building (cancelled move restores it cleanly)
         private bool _isMovingExisting;
@@ -53,14 +57,17 @@ namespace Factory.UI
         private Direction _moveOriginDirection;
         private BuildingDefinition _moveDefinition;
         private long _moveOriginalCostRiel;
+        private int _moveOriginalLevel = 1;
 
         // Inspected building
         private Building _inspectedBuilding;
 
-        // Fallback camera pan & zoom + Clash-of-Clans context-aware grid fade
+        // Fallback camera pan, middle-mouse drag & zoom + Clash-of-Clans context-aware grid fade
         private float _baseOrthoSize = 5f;
         private float _currentZoomPercent = 100f;
         private bool _hasExternalCameraScript;
+        private bool _isDraggingMap;
+        private Vector3 _dragWorldOrigin;
         private GridOverlayMode _gridOverlayMode = GridOverlayMode.OnBuild;
         private float _gridCurrentAlpha = 0f;
 
@@ -87,6 +94,8 @@ namespace Factory.UI
 
             _hoverDiamond = CreateDiamondLine("HoverTileHighlight", 5000);
             _selectedDiamond = CreateDiamondLine("SelectedTileHighlight", 4990);
+            _facingArrowShaft = CreateOpenLine("FacingArrowShaft", 2, 0.08f, 5020);
+            _facingArrowHead = CreateOpenLine("FacingArrowHead", 3, 0.08f, 5025);
         }
 
         private void OnEnable()
@@ -159,6 +168,7 @@ namespace Factory.UI
         {
             if (GameManager.Instance == null || Camera.main == null) return;
 
+            FactoryIncomeTracker.Tick();
             bool modalOpen = UIController.Instance != null && UIController.Instance.IsAnyModalOpen;
             if (!modalOpen)
             {
@@ -170,6 +180,9 @@ namespace Factory.UI
             if (modalOpen)
             {
                 SetLineVisible(_hoverDiamond, false);
+                SetFacingArrowVisible(false);
+                _isDraggingMap = false;
+                _isPaintingBelts = false;
                 return;
             }
 
@@ -222,13 +235,19 @@ namespace Factory.UI
                 : Direction.E;
 
             Vector2Int startCell = Vector2Int.zero;
-            Vector3 centerWorld = GameManager.Instance.GetScreenCenterWorld();
-            if (GameManager.Instance.TryFindNearestValidCell(template, centerWorld, out Vector2Int validCell))
+            bool pointerOverUI = UIController.Instance != null && UIController.Instance.IsPointerOverUI;
+            if (!pointerOverUI && TryGetMouseCell(out Vector2Int mouseCell) && GameManager.Instance.IsInsideBounds(mouseCell))
             {
-                startCell = validCell;
+                startCell = mouseCell;
+            }
+            else
+            {
+                Vector3 centerWorld = GameManager.Instance.GetScreenCenterWorld();
+                if (GameManager.Instance.TryFindNearestValidCell(template, centerWorld, out Vector2Int validCell))
+                    startCell = validCell;
             }
 
-            SpawnGhost(template, startCell, _ghostDirection);
+            SpawnGhost(template, startCell, _ghostDirection, immediateFollow: !pointerOverUI);
         }
 
         private void HandlePlacementCancelled()
@@ -276,9 +295,9 @@ namespace Factory.UI
             }
         }
 
-        private void SpawnGhost(Building template, Vector2Int cell, Direction dir)
+        private void SpawnGhost(Building template, Vector2Int cell, Direction dir, bool immediateFollow = false)
         {
-            ClearGhost();
+            DestroyGhostObjectOnly();
 
             Vector3 pos = GameManager.Instance.GridToWorldCenter(cell);
             Building ghostBuilding = Instantiate(template, pos, Quaternion.identity);
@@ -295,7 +314,7 @@ namespace Factory.UI
             _ghostRenderers = _ghostObject.GetComponentsInChildren<SpriteRenderer>(true);
             _ghostCell = cell;
             _ghostDirection = dir;
-            _ghostFollowPointer = false;
+            _ghostFollowPointer = immediateFollow;
             _ghostSpawnFrame = Time.frameCount;
 
             if (Mouse.current != null)
@@ -328,10 +347,28 @@ namespace Factory.UI
 
             bool isValid = CanPlaceGhostAt(_ghostCell);
             DrawDiamondAtCell(_hoverDiamond, _ghostCell, isValid ? ValidDiamondColor : InvalidDiamondColor);
+            DrawFacingArrow(_ghostCell, _ghostDirection, isValid ? InspectDiamondColor : InvalidDiamondColor);
 
-            if (Time.frameCount > _ghostSpawnFrame && !overUI && mouse.leftButton.wasPressedThisFrame)
+            bool isBelt = !_isMovingExisting && _activePlacementDef != null && _activePlacementDef.id == "conveyor_belt";
+            if (mouse.leftButton.wasReleasedThisFrame || overUI)
             {
-                ConfirmGhostPlacement();
+                _isPaintingBelts = false;
+                _lastPaintedCell = new Vector2Int(int.MinValue, int.MinValue);
+            }
+
+            if (Time.frameCount > _ghostSpawnFrame && !overUI)
+            {
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    if (isBelt) _isPaintingBelts = true;
+                    _lastPaintedCell = _ghostCell;
+                    ConfirmGhostPlacement(silentInvalid: false);
+                }
+                else if (_isPaintingBelts && isBelt && mouse.leftButton.isPressed && _ghostCell != _lastPaintedCell)
+                {
+                    _lastPaintedCell = _ghostCell;
+                    ConfirmGhostPlacement(silentInvalid: true);
+                }
             }
         }
 
@@ -362,15 +399,19 @@ namespace Factory.UI
             }
         }
 
-        private void ConfirmGhostPlacement()
+        private void ConfirmGhostPlacement(bool silentInvalid = false)
         {
             if (!CanPlaceGhostAt(_ghostCell))
             {
-                Vector3 pos = GameManager.Instance.GridToWorldCenter(_ghostCell);
-                if (!_isMovingExisting && _activePlacementDef != null && !EconomyState.CanAfford(_activePlacementDef.costRiel))
+                if (!silentInvalid)
                 {
-                    UIWorldOverlay overlay = GetComponent<UIWorldOverlay>();
-                    overlay?.SpawnTextToast(pos, "NOT ENOUGH RIEL", isWarning: true);
+                    UIAudioManager.Instance?.PlaySfx(UISfxType.Error);
+                    Vector3 pos = GameManager.Instance.GridToWorldCenter(_ghostCell);
+                    if (!_isMovingExisting && _activePlacementDef != null && !EconomyState.CanAfford(_activePlacementDef.costRiel))
+                    {
+                        UIWorldOverlay overlay = GetComponent<UIWorldOverlay>();
+                        overlay?.SpawnTextToast(pos, "NOT ENOUGH RIEL", isWarning: true);
+                    }
                 }
                 return;
             }
@@ -406,7 +447,7 @@ namespace Factory.UI
             }
         }
 
-        private Building PlaceBuildingInternal(Building template, BuildingDefinition def, Vector2Int cell, Direction dir, long costOverride)
+        private Building PlaceBuildingInternal(Building template, BuildingDefinition def, Vector2Int cell, Direction dir, long costOverride, int level = 1)
         {
             if (GameManager.Instance == null || template == null) return null;
             if (!GameManager.Instance.TryPlaceBuilding(template, cell, dir)) return null;
@@ -423,6 +464,12 @@ namespace Factory.UI
             if (meta == null) meta = placed.gameObject.AddComponent<PlacedBuildingMeta>();
             if (def != null) meta.Configure(def);
             if (costOverride > 0) meta.costRiel = costOverride;
+            meta.level = Mathf.Clamp(level, 1, UIPlaceholderBuilding.MaxUpgradeLevel);
+
+            if (placed is UIPlaceholderBuilding sim)
+            {
+                sim.SetUpgradeLevel(meta.level);
+            }
 
             UIPlaceholderBuilding.ApplyFacingAnimation(placed.gameObject, dir);
             placed.UpdateSortingOrder(cell, isPreview: false);
@@ -434,7 +481,53 @@ namespace Factory.UI
             return placed;
         }
 
-        private void ClearGhost()
+        public bool TryUpgradeBuilding(Building building)
+        {
+            if (building is not UIPlaceholderBuilding sim || !sim.CanUpgrade) return false;
+
+            BuildingDefinition def = ResolveDefinition(building);
+            long baseCost = def != null ? def.costRiel : building.BuildCost;
+            long upgradeCost = sim.GetNextUpgradeCostRiel(baseCost);
+            if (!EconomyState.TrySpend(upgradeCost))
+            {
+                UIAudioManager.Instance?.PlaySfx(UISfxType.Error);
+                GetComponent<UIWorldOverlay>()?.SpawnTextToast(building.transform.position, "NOT ENOUGH RIEL", isWarning: true);
+                return false;
+            }
+
+            sim.SetUpgradeLevel(sim.UpgradeLevel + 1);
+            PlacedBuildingMeta meta = building.GetComponent<PlacedBuildingMeta>();
+            if (meta != null)
+            {
+                meta.costRiel += upgradeCost;
+                meta.level = sim.UpgradeLevel;
+            }
+
+            UIAudioManager.Instance?.PlaySfx(UISfxType.Coin, 0.04f);
+            UIEvents.RaiseRielPopupRequested(building.transform.position, -upgradeCost);
+            GetComponent<UIWorldOverlay>()?.SpawnTextToast(building.transform.position + new Vector3(0f, 0.35f, 0f), $"UPGRADED LV.{sim.UpgradeLevel}!");
+
+            if (_inspectedBuilding == building)
+                UIController.Instance?.RefreshInspector();
+
+            SaveActiveAccount();
+            return true;
+        }
+
+        public int GetMachineCountById(string defId)
+        {
+            int count = 0;
+            for (int i = 0; i < _placedBuildings.Count; i++)
+            {
+                Building b = _placedBuildings[i];
+                if (b == null) continue;
+                PlacedBuildingMeta meta = b.GetComponent<PlacedBuildingMeta>();
+                if (meta != null && meta.definitionId == defId) count++;
+            }
+            return count;
+        }
+
+        private void DestroyGhostObjectOnly()
         {
             if (_ghostObject != null)
             {
@@ -442,10 +535,18 @@ namespace Factory.UI
                 _ghostObject = null;
             }
             _ghostRenderers = null;
+        }
+
+        private void ClearGhost()
+        {
+            DestroyGhostObjectOnly();
             _activePlacementDef = null;
             _activePlacementTemplate = null;
             _ghostFollowPointer = false;
+            _isPaintingBelts = false;
+            _lastPaintedCell = new Vector2Int(int.MinValue, int.MinValue);
             SetLineVisible(_hoverDiamond, false);
+            SetFacingArrowVisible(false);
         }
 
         // ==================== MOVE EXISTING BUILDING ====================
@@ -465,6 +566,7 @@ namespace Factory.UI
             _moveOriginDirection = building.FacingDirection;
             _moveDefinition = def;
             _moveOriginalCostRiel = meta != null && meta.costRiel > 0 ? meta.costRiel : def.costRiel;
+            _moveOriginalLevel = meta != null && meta.level > 0 ? meta.level : 1;
             _isMovingExisting = true;
 
             ClearInspection();
@@ -479,7 +581,7 @@ namespace Factory.UI
             UIController.Instance?.SetToolMode(ToolMode.Move);
             UIController.Instance?.ShowMoveBanner(def);
 
-            SpawnGhost(template, _moveOriginCell, _moveOriginDirection);
+            SpawnGhost(template, _moveOriginCell, _moveOriginDirection, immediateFollow: true);
         }
 
         private void CompleteMovePlacement(Vector2Int newCell, Direction newDir)
@@ -487,12 +589,13 @@ namespace Factory.UI
             BuildingDefinition def = _moveDefinition;
             Building template = _activePlacementTemplate;
             long originalCost = _moveOriginalCostRiel;
+            int originalLevel = _moveOriginalLevel;
 
             _isMovingExisting = false;
             _moveDefinition = null;
             ClearGhost();
 
-            Building placed = PlaceBuildingInternal(template, def, newCell, newDir, originalCost);
+            Building placed = PlaceBuildingInternal(template, def, newCell, newDir, originalCost, originalLevel);
             UIController.Instance?.HideMoveBanner();
             UIController.Instance?.SetToolMode(ToolMode.Select);
 
@@ -511,6 +614,7 @@ namespace Factory.UI
             Vector2Int originCell = _moveOriginCell;
             Direction originDir = _moveOriginDirection;
             long originalCost = _moveOriginalCostRiel;
+            int originalLevel = _moveOriginalLevel;
 
             _isMovingExisting = false;
             _moveDefinition = null;
@@ -521,7 +625,7 @@ namespace Factory.UI
                 Building template = GetOrCreateBuildingTemplate(def);
                 if (template != null)
                 {
-                    PlaceBuildingInternal(template, def, originCell, originDir, originalCost);
+                    PlaceBuildingInternal(template, def, originCell, originDir, originalCost, originalLevel);
                 }
             }
         }
@@ -682,10 +786,12 @@ namespace Factory.UI
             if (_inspectedBuilding != null)
             {
                 DrawDiamondAtCell(_selectedDiamond, _inspectedBuilding.GridPosition, InspectDiamondColor);
+                DrawFacingArrow(_inspectedBuilding.GridPosition, _inspectedBuilding.FacingDirection, InspectDiamondColor);
             }
             else
             {
                 SetLineVisible(_selectedDiamond, false);
+                if (_ghostObject == null) SetFacingArrowVisible(false);
             }
         }
 
@@ -702,17 +808,29 @@ namespace Factory.UI
                 BuildingDefinition def = ResolveDefinition(b);
                 if (def == null) continue;
 
+                PlacedBuildingMeta meta = b.GetComponent<PlacedBuildingMeta>();
+                int lvl = meta != null && meta.level > 0 ? meta.level : 1;
+
                 records.Add(new PlacedBuildingRecord
                 {
                     definitionId = def.id,
                     cellX = b.GridPosition.x,
                     cellY = b.GridPosition.y,
-                    facingIndex = (int)b.FacingDirection
+                    facingIndex = (int)b.FacingDirection,
+                    level = lvl
                 });
             }
 
             float playtime = UIController.Instance != null ? UIController.Instance.ElapsedPlaySeconds : 0f;
-            UIAccountSaveManager.SaveCurrentState(EconomyState.BalanceRiel, playtime, records);
+            int milestoneTier = UIController.Instance != null ? UIController.Instance.CurrentMilestoneTier : 0;
+            UIAccountSaveManager.SaveCurrentState(
+                EconomyState.BalanceRiel,
+                playtime,
+                records,
+                FactoryIncomeTracker.TotalEarnedRiel,
+                FactoryIncomeTracker.TotalOreSold,
+                FactoryIncomeTracker.TotalPlatesSold,
+                milestoneTier);
         }
 
         public void SwitchToAccount(string accountId)
@@ -733,11 +851,13 @@ namespace Factory.UI
         {
             if (save == null) return;
 
+            UIController.Instance?.BeginAccountLoad();
             ClearGhost();
             _isMovingExisting = false;
             _moveDefinition = null;
             ClearInspection();
             ClearAllPlacedBuildings();
+            FactoryIncomeTracker.RestoreStats(save.totalEarnedRiel, save.totalOreSold, save.totalPlatesSold);
 
             EconomyState.SetBalance(save.balanceRiel);
             UIController.Instance?.SetPlaytimeSeconds(save.playtimeSeconds);
@@ -756,11 +876,16 @@ namespace Factory.UI
 
                     Vector2Int cell = new Vector2Int(rec.cellX, rec.cellY);
                     Direction dir = (Direction)(Mathf.Abs(rec.facingIndex) % 4);
-                    PlaceBuildingInternal(template, def, cell, dir, def.costRiel);
+                    int lvl = rec.level > 0 ? rec.level : 1;
+                    long totalCost = def.costRiel;
+                    if (lvl >= 2) totalCost += (long)System.Math.Round(def.costRiel * 1.5);
+                    if (lvl >= 3) totalCost += def.costRiel * 3;
+                    PlaceBuildingInternal(template, def, cell, dir, totalCost, lvl);
                 }
             }
 
             EconomyState.SetActiveMachineCount(_placedBuildings.Count);
+            UIController.Instance?.SyncMilestonesFromAccount(save.milestoneTier, _placedBuildings);
         }
 
         private void ClearAllPlacedBuildings()
@@ -825,13 +950,41 @@ namespace Factory.UI
 
             Mouse mouse = Mouse.current;
             bool overUI = UIController.Instance != null && UIController.Instance.IsPointerOverUI;
-            if (mouse != null && !overUI)
+            if (mouse != null)
             {
-                float scrollY = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scrollY) > 0.01f)
+                // Middle-mouse drag camera pan (Clash-of-Clans drag feel!)
+                if (!overUI && mouse.middleButton.wasPressedThisFrame)
                 {
-                    float step = scrollY > 0f ? 10f : -10f;
-                    UIController.Instance?.SetZoomPercent(_currentZoomPercent + step);
+                    _isDraggingMap = true;
+                    Vector2 sp = mouse.position.ReadValue();
+                    _dragWorldOrigin = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, -cam.transform.position.z));
+                    _dragWorldOrigin.z = 0f;
+                }
+                else if (mouse.middleButton.wasReleasedThisFrame)
+                {
+                    _isDraggingMap = false;
+                }
+
+                if (_isDraggingMap && mouse.middleButton.isPressed)
+                {
+                    Vector2 sp = mouse.position.ReadValue();
+                    Vector3 currentWorld = cam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, -cam.transform.position.z));
+                    currentWorld.z = 0f;
+                    Vector3 delta = _dragWorldOrigin - currentWorld;
+                    Vector3 pos = cam.transform.position + delta;
+                    pos.x = Mathf.Clamp(pos.x, -26f, 26f);
+                    pos.y = Mathf.Clamp(pos.y, -15f, 15f);
+                    cam.transform.position = pos;
+                }
+
+                if (!overUI)
+                {
+                    float scrollY = mouse.scroll.ReadValue().y;
+                    if (Mathf.Abs(scrollY) > 0.01f)
+                    {
+                        float step = scrollY > 0f ? 10f : -10f;
+                        UIController.Instance?.SetZoomPercent(_currentZoomPercent + step);
+                    }
                 }
             }
         }
@@ -1115,6 +1268,70 @@ namespace Factory.UI
             lr.SetPosition(2, p2);
             lr.SetPosition(3, p3);
             lr.enabled = true;
+        }
+
+        private LineRenderer CreateOpenLine(string objName, int pointCount, float width, int sortingOrder)
+        {
+            var go = new GameObject(objName);
+            go.transform.SetParent(transform, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = true;
+            lr.loop = false;
+            lr.positionCount = pointCount;
+            lr.startWidth = width;
+            lr.endWidth = width;
+            lr.numCapVertices = 2;
+            lr.sortingOrder = sortingOrder;
+            if (_lineMaterial != null) lr.sharedMaterial = _lineMaterial;
+            lr.enabled = false;
+            return lr;
+        }
+
+        private void DrawFacingArrow(Vector2Int cell, Direction dir, Color color)
+        {
+            if (_facingArrowShaft == null || _facingArrowHead == null || GameManager.Instance == null) return;
+
+            Vector2Int offset = dir switch
+            {
+                Direction.N => Vector2Int.up,
+                Direction.E => Vector2Int.right,
+                Direction.S => Vector2Int.down,
+                Direction.W => Vector2Int.left,
+                _ => Vector2Int.right
+            };
+
+            Vector3 center = GameManager.Instance.GridToWorldCenter(cell);
+            Vector3 neighbor = GameManager.Instance.GridToWorldCenter(cell + offset);
+            Vector3 vec = neighbor - center;
+            vec.z = 0f;
+            if (vec.sqrMagnitude < 0.0001f) return;
+
+            Vector3 unit = vec.normalized;
+            Vector3 perp = new Vector3(-unit.y, unit.x, 0f);
+
+            Vector3 start = center + vec * 0.14f;
+            Vector3 tip = center + vec * 0.56f;
+            Vector3 leftWing = tip - unit * 0.24f + perp * 0.17f;
+            Vector3 rightWing = tip - unit * 0.24f - perp * 0.17f;
+
+            _facingArrowShaft.startColor = color;
+            _facingArrowShaft.endColor = color;
+            _facingArrowShaft.SetPosition(0, start);
+            _facingArrowShaft.SetPosition(1, tip);
+            _facingArrowShaft.enabled = true;
+
+            _facingArrowHead.startColor = color;
+            _facingArrowHead.endColor = color;
+            _facingArrowHead.SetPosition(0, leftWing);
+            _facingArrowHead.SetPosition(1, tip);
+            _facingArrowHead.SetPosition(2, rightWing);
+            _facingArrowHead.enabled = true;
+        }
+
+        private void SetFacingArrowVisible(bool visible)
+        {
+            if (_facingArrowShaft != null) _facingArrowShaft.enabled = visible;
+            if (_facingArrowHead != null) _facingArrowHead.enabled = visible;
         }
 
         private static void SetLineVisible(LineRenderer lr, bool visible)

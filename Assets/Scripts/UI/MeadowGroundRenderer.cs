@@ -119,8 +119,24 @@ namespace Factory.UI
         };
 
         private GameObject _groundObject;
+        private GameObject _depositsRoot;
         private Texture2D _meadowTexture;
         private Sprite _meadowSprite;
+        private readonly HashSet<Vector2Int> _oreDepositCells = new HashSet<Vector2Int>();
+
+        public static MeadowGroundRenderer Instance { get; private set; }
+
+        public bool IsOreDeposit(Vector2Int cell) => _oreDepositCells.Contains(cell);
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+            Instance = this;
+        }
 
         public void BuildMeadow()
         {
@@ -191,10 +207,72 @@ namespace Factory.UI
             if (sr == null) sr = _groundObject.AddComponent<SpriteRenderer>();
             sr.sprite = _meadowSprite;
             sr.sortingOrder = FloorGenerator.FloorShadowSortingOrder;
+
+            SpawnIronOreDeposits(floor, grid);
+        }
+
+        private void SpawnIronOreDeposits(FloorGenerator floor, Grid grid)
+        {
+            if (_depositsRoot != null) Destroy(_depositsRoot);
+            _oreDepositCells.Clear();
+
+            _depositsRoot = new GameObject("UI_IronOreDeposits");
+            _depositsRoot.transform.SetParent(transform, false);
+
+            Sprite richSprite = LoadFirstSprite("Mythryl/Pixel Factory/32px/sage-works/deposits/iron-ore-rich-1");
+            Sprite medSprite = LoadFirstSprite("Mythryl/Pixel Factory/32px/sage-works/deposits/iron-ore-medium-1");
+            Sprite sparseSprite = LoadFirstSprite("Mythryl/Pixel Factory/32px/sage-works/deposits/iron-ore-sparse-1");
+            if (richSprite == null && medSprite == null && sparseSprite == null) return;
+
+            // Three natural ore patches inside the 18x18 clearing (NW rich patch, SE medium patch, NE starter patch near center)
+            (int x, int y, int tier)[] depositCoords =
+            {
+                // Starter patch right near center so player spots it immediately on launch!
+                (-3,  2, 2), (-2,  2, 1), (-3,  1, 1), (-2,  1, 0),
+                // Southeast rich iron vein
+                ( 3, -3, 2), ( 4, -3, 2), ( 3, -4, 1), ( 4, -2, 0),
+                // West iron pocket
+                (-5, -3, 2), (-6, -3, 1), (-5, -4, 0)
+            };
+
+            Vector3 offset = floor.center;
+            for (int i = 0; i < depositCoords.Length; i++)
+            {
+                Vector2Int cell = new Vector2Int(depositCoords[i].x, depositCoords[i].y);
+                if (!floor.IsInsideBounds(cell)) continue;
+
+                _oreDepositCells.Add(cell);
+                Sprite chosen = depositCoords[i].tier switch
+                {
+                    2 => richSprite ?? medSprite ?? sparseSprite,
+                    1 => medSprite ?? richSprite ?? sparseSprite,
+                    _ => sparseSprite ?? medSprite ?? richSprite
+                };
+
+                Vector3 pos = grid.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)) + offset;
+                pos.z = 0f;
+
+                var tileGo = new GameObject($"OreDeposit_{cell.x}_{cell.y}");
+                tileGo.transform.SetParent(_depositsRoot.transform, false);
+                tileGo.transform.position = pos;
+                tileGo.transform.localScale = new Vector3(1.45f, 1.45f, 1f);
+
+                var sr = tileGo.AddComponent<SpriteRenderer>();
+                sr.sprite = chosen;
+                sr.sortingOrder = FloorGenerator.FloorBodySortingOrder + 2;
+            }
+        }
+
+        private static Sprite LoadFirstSprite(string resourcePath)
+        {
+            Sprite[] slices = Resources.LoadAll<Sprite>(resourcePath);
+            if (slices != null && slices.Length > 0) return slices[0];
+            return Resources.Load<Sprite>(resourcePath);
         }
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             CleanupTexture();
         }
 

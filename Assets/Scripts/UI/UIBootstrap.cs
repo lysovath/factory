@@ -55,6 +55,7 @@ namespace Factory.UI
             UIController controller = uiRoot.AddComponent<UIController>();
             UIWorldOverlay overlay = uiRoot.AddComponent<UIWorldOverlay>();
             overlay.Bind(doc.rootVisualElement);
+            uiRoot.AddComponent<UIAudioManager>();
             uiRoot.AddComponent<MeadowGroundRenderer>();
             uiRoot.AddComponent<UIGameplayBridge>();
         }

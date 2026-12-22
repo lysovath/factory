@@ -16,13 +16,58 @@
              ========================================================= -->
         <ui:VisualElement name="hud-layer" class="hud-layer" picking-mode="Ignore">
 
-            <!-- Top-Left: Riveted Sage-Iron Riel Ledger -->
-            <ui:VisualElement class="hud-top-left" picking-mode="Ignore">
-                <ui:VisualElement name="currency-pill" class="hud-ledger">
+            <!-- Top-Left: Riveted Sage-Iron Riel Ledger (Click for Factory Ledger [P]) + Milestones -->
+            <ui:VisualElement class="hud-top-left-col" picking-mode="Ignore">
+                <ui:Button name="currency-pill" class="hud-ledger" tooltip="Open Factory Ledger [P]">
                     <ui:VisualElement class="icon-24 icon-coin" picking-mode="Ignore" />
-                    <ui:Label name="hud-balance-label" text="10,000 ៛" class="ledger-value" />
+                    <ui:Label name="hud-balance-label" text="10,000 ៛" class="ledger-value" picking-mode="Ignore" />
                     <ui:VisualElement class="ledger-sep" picking-mode="Ignore" />
-                    <ui:Label name="hud-rate-label" text="+0 ៛/s" class="ledger-rate" />
+                    <ui:Label name="hud-rate-label" text="+0 ៛/s" class="ledger-rate" picking-mode="Ignore" />
+                </ui:Button>
+
+                <!-- Non-blocking Starter Guide & Milestone Tracker -->
+                <ui:VisualElement name="starter-guide" class="starter-guide">
+                    <ui:VisualElement class="guide-header">
+                        <ui:Label name="guide-title-label" text="MILESTONE 1 • +1,000 ៛" class="guide-title" />
+                        <ui:Button name="btn-close-guide" class="guide-close-btn" tooltip="Hide Tracker">
+                            <ui:VisualElement class="icon-14 icon-close" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="guide-steps-starter">
+                        <ui:Button name="guide-step-drill" class="guide-step">
+                            <ui:Label name="guide-chk-drill" text="[ ]" class="guide-chk" picking-mode="Ignore" />
+                            <ui:Label text="Place Ore Drill [1]" class="guide-step-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="guide-step-belt" class="guide-step">
+                            <ui:Label name="guide-chk-belt" text="[ ]" class="guide-chk" picking-mode="Ignore" />
+                            <ui:Label text="Lay Conveyor Belt [2]" class="guide-step-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="guide-step-furnace" class="guide-step">
+                            <ui:Label name="guide-chk-furnace" text="[ ]" class="guide-chk" picking-mode="Ignore" />
+                            <ui:Label text="Build Stone Furnace [3]" class="guide-step-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="guide-step-depot" class="guide-step guide-step-last">
+                            <ui:Label name="guide-chk-depot" text="[ ]" class="guide-chk" picking-mode="Ignore" />
+                            <ui:Label text="Place Selling Depot [4]" class="guide-step-lbl" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="guide-milestone-box" class="hidden">
+                        <ui:Label name="milestone-goal-label" text="Sell 10 Iron Plates (0 / 10)" class="milestone-goal-lbl" />
+                        <ui:VisualElement class="buffer-track">
+                            <ui:VisualElement name="milestone-progress-fill" class="buffer-fill buffer-fill-moss" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Top-Center: Celebratory Milestone Reward Toast -->
+            <ui:VisualElement name="milestone-toast-wrap" class="milestone-toast-wrap" picking-mode="Ignore">
+                <ui:VisualElement name="milestone-toast" class="milestone-toast hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="icon-22 icon-coin" picking-mode="Ignore" />
+                    <ui:VisualElement class="milestone-toast-col" picking-mode="Ignore">
+                        <ui:Label name="milestone-toast-title" text="MILESTONE COMPLETE!" class="milestone-toast-title" picking-mode="Ignore" />
+                        <ui:Label name="milestone-toast-sub" text="Reward: +1,000 ៛" class="milestone-toast-sub" picking-mode="Ignore" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -75,6 +120,16 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
 
+                    <ui:VisualElement name="inspector-progress-row" class="buffer-field">
+                        <ui:VisualElement class="buffer-header">
+                            <ui:Label text="CYCLE PROGRESS" class="buffer-label" />
+                            <ui:Label name="inspector-progress-value" text="0%" class="buffer-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="buffer-track">
+                            <ui:VisualElement name="inspector-progress-fill" class="buffer-fill buffer-fill-gold" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
                     <ui:VisualElement name="inspector-output-row" class="buffer-field buffer-field-last">
                         <ui:VisualElement class="buffer-header">
                             <ui:Label text="OUTPUT BUFFER" class="buffer-label" />
@@ -85,6 +140,8 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
+
+                <ui:Button name="btn-inspector-upgrade" text="UPGRADE LV.2  (900 ៛)" class="px-btn px-btn-copper px-btn-xs px-btn-full" />
 
                 <ui:VisualElement class="inspector-actions-row">
                     <ui:Button name="btn-inspector-move" text="MOVE [M]" class="px-btn px-btn-iron px-btn-xs inspector-action-half inspector-action-gap" />
@@ -332,8 +389,8 @@
                             <ui:Label text="Delete" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row control-row-last">
-                            <ui:Label text="Zoom / Pause" class="control-desc" />
-                            <ui:Label text="Scroll / Esc" class="keycap" />
+                            <ui:Label text="Factory ledger / Pause" class="control-desc" />
+                            <ui:Label text="P / Esc" class="keycap" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -404,6 +461,55 @@
                 <ui:VisualElement class="account-create-row">
                     <ui:TextField name="input-new-account" value="" max-length="20" class="px-text-field" />
                     <ui:Button name="btn-create-account" text="+ CREATE" class="px-btn px-btn-moss px-btn-sm" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- =========================================================
+             7. FACTORY LEDGER / PRODUCTION STATS MODAL ([P] or click Riel HUD)
+             ========================================================= -->
+        <ui:VisualElement name="ledger-modal-backdrop" class="modal-backdrop hidden">
+            <ui:VisualElement class="wood-panel ledger-modal">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label text="FACTORY LEDGER" class="modal-title" />
+                    <ui:Button name="btn-close-ledger" class="modal-close-btn" tooltip="Close [ESC]">
+                        <ui:VisualElement class="icon-16 icon-close" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="stats-row">
+                    <ui:VisualElement class="stat-tile">
+                        <ui:Label text="INCOME RATE" class="stat-k" />
+                        <ui:Label name="ledger-stat-rate" text="+0 ៛/s" class="stat-v stat-v-gold" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat-tile">
+                        <ui:Label text="TOTAL EARNED" class="stat-k" />
+                        <ui:Label name="ledger-stat-earned" text="0 ៛" class="stat-v" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat-tile stat-tile-last">
+                        <ui:Label text="ITEMS SOLD" class="stat-k" />
+                        <ui:Label name="ledger-stat-sold" text="0" class="stat-v" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="inset-panel ledger-breakdown">
+                    <ui:Label text="PRODUCTION &amp; MACHINES" class="section-heading" />
+                    <ui:VisualElement class="control-row">
+                        <ui:Label text="Raw Iron Ore Sold (+50 ៛ each)" class="control-desc" />
+                        <ui:Label name="ledger-ore-sold" text="0" class="ledger-num" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-row">
+                        <ui:Label text="Iron Plates Sold (+160 ៛ each)" class="control-desc" />
+                        <ui:Label name="ledger-plates-sold" text="0" class="ledger-num ledger-num-gold" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-row">
+                        <ui:Label text="Ore Drills / Stone Furnaces" class="control-desc" />
+                        <ui:Label name="ledger-machines-prod" text="0 / 0" class="ledger-num" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="control-row control-row-last">
+                        <ui:Label text="Belts / Inserters / Depots" class="control-desc" />
+                        <ui:Label name="ledger-machines-logi" text="0 / 0 / 0" class="ledger-num" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

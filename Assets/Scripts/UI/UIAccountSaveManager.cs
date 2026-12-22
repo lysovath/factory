@@ -12,6 +12,7 @@ namespace Factory.UI
         public int cellX;
         public int cellY;
         public int facingIndex;
+        public int level = 1;
     }
 
     [Serializable]
@@ -21,6 +22,10 @@ namespace Factory.UI
         public string displayName;
         public long balanceRiel = 10000;
         public float playtimeSeconds = 0f;
+        public long totalEarnedRiel = 0;
+        public int totalOreSold = 0;
+        public int totalPlatesSold = 0;
+        public int milestoneTier = 0;
         public string lastSavedUtc;
         public List<PlacedBuildingRecord> buildings = new List<PlacedBuildingRecord>();
     }
@@ -166,13 +171,24 @@ namespace Factory.UI
             return _activeSave;
         }
 
-        public static void SaveCurrentState(long balanceRiel, float playtimeSeconds, List<PlacedBuildingRecord> buildings)
+        public static void SaveCurrentState(
+            long balanceRiel,
+            float playtimeSeconds,
+            List<PlacedBuildingRecord> buildings,
+            long totalEarnedRiel = 0,
+            int totalOreSold = 0,
+            int totalPlatesSold = 0,
+            int milestoneTier = 0)
         {
             EnsureLoaded();
             if (_activeSave == null) return;
 
             _activeSave.balanceRiel = balanceRiel;
             _activeSave.playtimeSeconds = playtimeSeconds;
+            _activeSave.totalEarnedRiel = totalEarnedRiel;
+            _activeSave.totalOreSold = totalOreSold;
+            _activeSave.totalPlatesSold = totalPlatesSold;
+            _activeSave.milestoneTier = milestoneTier;
             _activeSave.lastSavedUtc = DateTime.UtcNow.ToString("o");
             _activeSave.buildings = buildings ?? new List<PlacedBuildingRecord>();
 
