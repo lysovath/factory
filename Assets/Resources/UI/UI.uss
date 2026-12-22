@@ -1099,3 +1099,437 @@ Button {
 .unity-base-slider__dragger:hover {
     -unity-background-image-tint-color: #FFF4D2;
 }
+
+/* ==================== PHASE 2: WORLD OVERLAY (BUBBLES & FLOATING +៛) ==================== */
+.world-overlay-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.world-status-bubble {
+    position: absolute;
+    translate: -50% -100%;
+    padding: 5px 10px;
+    background-image: resource("UI/Sprites/panel_banner");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.world-status-bubble-full {
+    background-image: resource("UI/Sprites/panel_banner");
+}
+
+.world-status-bubble-empty {
+    background-image: resource("UI/Sprites/slot_danger");
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+}
+
+.world-status-bubble-text {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 10px;
+    color: #FFF3D1;
+    text-shadow: 0 1px 0 #1C1412;
+}
+
+.world-riel-popup {
+    position: absolute;
+    translate: -50% -50%;
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 16px;
+    text-shadow: 0 2px 0 #1C1712;
+}
+
+.world-riel-popup-gain {
+    color: #F5B34D;
+}
+
+.world-riel-popup-spend {
+    color: #E3865B;
+}
+
+/* ==================== PHASE 2: MACHINE INSPECTOR DRAWER ==================== */
+.inspector-drawer {
+    position: absolute;
+    top: 72px;
+    right: 18px;
+    width: 280px;
+    padding: 20px 20px 18px 20px;
+}
+
+.inspector-header {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.inspector-sprite-bay {
+    width: 48px;
+    height: 48px;
+    margin-right: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}
+
+.inspector-sprite {
+    width: 34px;
+    height: 34px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.inspector-title-col {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 6px;
+}
+
+.inspector-name {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 15px;
+    color: #F5B34D;
+    text-shadow: 0 1px 0 #1C1B14;
+}
+
+.inspector-meta {
+    font-size: 10px;
+    color: #B8B5A0;
+}
+
+.inspector-status-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+}
+
+.status-left {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-width: 1px;
+    border-color: #1D1E16;
+}
+
+.status-dot-running { background-color: #8EB05D; }
+.status-dot-warn    { background-color: #F5B34D; }
+.status-dot-error   { background-color: #C95143; }
+
+.status-text {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 11px;
+    color: #F2E8CF;
+}
+
+.facing-tag {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 10px;
+    color: #D6BD96;
+}
+
+.inspector-buffers {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+
+.inspector-role {
+    width: 100%;
+    white-space: normal;
+    font-size: 11px;
+    color: #C6C3AE;
+    margin-bottom: 9px;
+}
+
+.buffer-field {
+    margin-bottom: 8px;
+}
+
+.buffer-field-last {
+    margin-bottom: 0;
+}
+
+.buffer-header {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.buffer-label {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 9px;
+    color: #9FA38A;
+}
+
+.buffer-value {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 10px;
+    color: #F2E8CF;
+}
+
+.buffer-track {
+    width: 100%;
+    height: 12px;
+    padding: 2px;
+    background-image: resource("UI/Sprites/slider_track");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 3;
+    -unity-slice-right: 3;
+    -unity-slice-top: 2;
+    -unity-slice-bottom: 2;
+    -unity-slice-scale: 2px;
+}
+
+.buffer-fill {
+    height: 100%;
+    width: 0%;
+}
+
+.buffer-fill-moss   { background-color: #7E9654; }
+.buffer-fill-copper { background-color: #DC8744; }
+.buffer-fill-full   { background-color: #C95143; }
+
+.inspector-actions-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    margin-bottom: 7px;
+}
+
+.inspector-action-half {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.inspector-action-gap {
+    margin-right: 7px;
+}
+
+/* ==================== PHASE 2: DELETE & 50% REFUND MODAL ==================== */
+.delete-modal {
+    width: 390px;
+}
+
+.delete-preview-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+
+.delete-sprite-bay {
+    width: 54px;
+    height: 54px;
+    margin-right: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-image: resource("UI/Sprites/slot_idle");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}
+
+.delete-sprite {
+    width: 40px;
+    height: 40px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.delete-info-col {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.delete-name {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 16px;
+    color: #F2E8CF;
+    margin-bottom: 2px;
+}
+
+.delete-coords {
+    font-size: 11px;
+    color: #B8B5A0;
+}
+
+.refund-strip {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background-image: resource("UI/Sprites/panel_banner");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 5;
+    -unity-slice-right: 5;
+    -unity-slice-top: 5;
+    -unity-slice-bottom: 5;
+    -unity-slice-scale: 2px;
+}
+
+.refund-k {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 11px;
+    color: #D6BD96;
+}
+
+.refund-v-wrap {
+    flex-direction: row;
+    align-items: center;
+}
+
+.refund-v {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 17px;
+    color: #F5B34D;
+    margin-left: 7px;
+    text-shadow: 0 1px 0 #1C1412;
+}
+
+.delete-footer-row {
+    flex-shrink: 0;
+    flex-direction: row;
+}
+
+.delete-btn-half {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.delete-btn-gap {
+    margin-right: 8px;
+}
+
+/* ==================== PHASE 2: ACCOUNT SWITCHER MODAL ==================== */
+.pause-account-sub {
+    font-size: 11px;
+    color: #A5B870;
+    margin-top: 4px;
+}
+
+.account-modal {
+    width: 440px;
+}
+
+.account-info-bar {
+    margin-bottom: 12px;
+}
+
+.account-info-text {
+    width: 100%;
+    white-space: normal;
+    font-size: 11px;
+    color: #C6C3AE;
+}
+
+.account-list {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+    max-height: 220px;
+    overflow: hidden;
+}
+
+.account-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    margin-bottom: 6px;
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}
+
+.account-row-active {
+    background-image: resource("UI/Sprites/slot_selected");
+}
+
+.account-row-info {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 10px;
+}
+
+.account-row-name {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 13px;
+    color: #F2E8CF;
+}
+
+.account-row-stats {
+    font-size: 10px;
+    color: #B8B5A0;
+}
+
+.account-active-tag {
+    -unity-font: resource("UI/Fonts/Battambang-Bold");
+    font-size: 10px;
+    color: #F5B34D;
+    padding: 4px 10px;
+}
+
+.account-new-heading {
+    margin-bottom: 6px;
+}
+
+.account-create-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.px-text-field {
+    flex-grow: 1;
+    margin-right: 8px;
+    min-height: 36px;
+}
+
+.px-text-field .unity-base-text-field__input {
+    min-height: 36px;
+    padding: 6px 10px;
+    color: #F2E8CF;
+    -unity-font: resource("UI/Fonts/Battambang-Regular");
+    font-size: 13px;
+    --unity-cursor-color: #F5B34D;
+    --unity-selection-color: rgba(245, 179, 77, 0.35);
+    background-image: resource("UI/Sprites/panel_inset");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 4;
+    -unity-slice-right: 4;
+    -unity-slice-top: 4;
+    -unity-slice-bottom: 4;
+    -unity-slice-scale: 2px;
+}

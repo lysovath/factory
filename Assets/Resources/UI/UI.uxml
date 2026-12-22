@@ -4,6 +4,14 @@
     <ui:VisualElement name="ui-root" class="root-container" picking-mode="Ignore">
 
         <!-- =========================================================
+             0. WORLD-SPACE OVERLAY (STATUS BUBBLES & FLOATING +៛)
+             ========================================================= -->
+        <ui:VisualElement name="world-overlay-layer" class="world-overlay-layer" picking-mode="Ignore">
+            <ui:VisualElement name="world-bubbles-container" class="world-overlay-layer" picking-mode="Ignore" />
+            <ui:VisualElement name="world-popups-container" class="world-overlay-layer" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- =========================================================
              1. MAIN HUD (SAGE-WORKS PIXEL CRAFT)
              ========================================================= -->
         <ui:VisualElement name="hud-layer" class="hud-layer" picking-mode="Ignore">
@@ -31,6 +39,60 @@
                 </ui:Button>
             </ui:VisualElement>
 
+            <!-- Right-Side: Machine Inspector Drawer (shown when clicking a placed building) -->
+            <ui:VisualElement name="inspector-drawer" class="wood-panel inspector-drawer hidden">
+                <ui:VisualElement class="inspector-header">
+                    <ui:VisualElement class="inspector-sprite-bay">
+                        <ui:VisualElement name="inspector-sprite" class="inspector-sprite" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="inspector-title-col">
+                        <ui:Label name="inspector-name" text="Stone Furnace" class="inspector-name" />
+                        <ui:Label name="inspector-meta" text="Processing • (0, 0)" class="inspector-meta" />
+                    </ui:VisualElement>
+                    <ui:Button name="btn-close-inspector" class="mini-close-btn" tooltip="Close [ESC]">
+                        <ui:VisualElement class="icon-14 icon-close" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="inset-panel inspector-status-strip">
+                    <ui:VisualElement class="status-left">
+                        <ui:VisualElement name="inspector-status-dot" class="status-dot status-dot-running" />
+                        <ui:Label name="inspector-status-label" text="RUNNING" class="status-text" />
+                    </ui:VisualElement>
+                    <ui:Label name="inspector-facing-label" text="FACING: EAST" class="facing-tag" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="inset-panel inspector-buffers">
+                    <ui:Label name="inspector-role-label" text="Smelts raw ore into valuable metal bars." class="inspector-role" />
+
+                    <ui:VisualElement name="inspector-input-row" class="buffer-field">
+                        <ui:VisualElement class="buffer-header">
+                            <ui:Label text="INPUT BUFFER" class="buffer-label" />
+                            <ui:Label name="inspector-input-value" text="0 / 5" class="buffer-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="buffer-track">
+                            <ui:VisualElement name="inspector-input-fill" class="buffer-fill buffer-fill-copper" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="inspector-output-row" class="buffer-field buffer-field-last">
+                        <ui:VisualElement class="buffer-header">
+                            <ui:Label text="OUTPUT BUFFER" class="buffer-label" />
+                            <ui:Label name="inspector-output-value" text="0 / 5" class="buffer-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="buffer-track">
+                            <ui:VisualElement name="inspector-output-fill" class="buffer-fill buffer-fill-moss" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="inspector-actions-row">
+                    <ui:Button name="btn-inspector-move" text="MOVE [M]" class="px-btn px-btn-iron px-btn-xs inspector-action-half inspector-action-gap" />
+                    <ui:Button name="btn-inspector-rotate" text="ROTATE [R]" class="px-btn px-btn-iron px-btn-xs inspector-action-half" />
+                </ui:VisualElement>
+                <ui:Button name="btn-inspector-delete" text="DELETE  (+600 ៛)" class="px-btn px-btn-danger px-btn-xs px-btn-full px-btn-last" />
+            </ui:VisualElement>
+
             <!-- Bottom-Center: Hover Tooltip + Placement Strip + Pixel Quick-Build Hotbar -->
             <ui:VisualElement name="hud-dock-wrap" class="hud-dock-wrap" picking-mode="Ignore">
 
@@ -43,7 +105,7 @@
                     <ui:Label name="tooltip-desc" text="Smelts raw ore into metal bars." class="tooltip-desc" picking-mode="Ignore" />
                 </ui:VisualElement>
 
-                <!-- Active Placement Banner (floats above hotbar so [1-5] quick-swap still works!) -->
+                <!-- Active Placement / Move Banner (floats above hotbar so [1-5] quick-swap still works!) -->
                 <ui:VisualElement name="placement-bar" class="placement-bar hidden">
                     <ui:VisualElement name="placement-icon" class="placement-icon" picking-mode="Ignore" />
                     <ui:VisualElement class="placement-info" picking-mode="Ignore">
@@ -160,6 +222,7 @@
                 <ui:VisualElement class="title-plaque">
                     <ui:Label text="RONGJAK" class="logo-word" />
                     <ui:Label text="រោងចក្រ" class="logo-sub" />
+                    <ui:Label name="pause-account-name" text="Account: Player 1" class="pause-account-sub" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="stats-row">
@@ -177,14 +240,9 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <!-- Account switch notice (toggled by Switch Account) -->
-                <ui:VisualElement name="account-notice-box" class="notice-box hidden">
-                    <ui:Label text="Factory progress saves to your account automatically. Multi-account switching is coming in Phase 2." class="notice-text" />
-                </ui:VisualElement>
-
                 <ui:Button name="btn-pause-resume" text="RESUME" class="px-btn px-btn-moss px-btn-full" />
                 <ui:Button name="btn-pause-settings" text="SETTINGS &amp; CONTROLS" class="px-btn px-btn-iron px-btn-full" />
-                <ui:Button name="btn-pause-account" text="SWITCH ACCOUNT" class="px-btn px-btn-wood px-btn-full" />
+                <ui:Button name="btn-pause-account" text="SWITCH / NEW ACCOUNT" class="px-btn px-btn-wood px-btn-full" />
                 <ui:Button name="btn-pause-quit" text="QUIT GAME" class="px-btn px-btn-danger px-btn-full px-btn-last" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -237,7 +295,7 @@
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row setting-row-last">
                             <ui:Label text="Grid Overlay" class="slider-label" />
-                            <ui:Button name="btn-toggle-grid" text="ON" class="px-btn px-btn-moss px-btn-sm" />
+                            <ui:Button name="btn-toggle-grid" text="ON BUILD" class="px-btn px-btn-moss px-btn-sm" />
                         </ui:VisualElement>
                     </ui:VisualElement>
 
@@ -258,11 +316,11 @@
                             <ui:Label text="B" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Place / select" class="control-desc" />
+                            <ui:Label text="Place / inspect machine" class="control-desc" />
                             <ui:Label text="Left Click" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
-                            <ui:Label text="Cancel placement" class="control-desc" />
+                            <ui:Label text="Cancel placement / move" class="control-desc" />
                             <ui:Label text="Right Click" class="keycap" />
                         </ui:VisualElement>
                         <ui:VisualElement class="control-row">
@@ -283,6 +341,69 @@
                 <ui:VisualElement class="modal-footer-right">
                     <ui:Button name="btn-settings-reset" text="RESET" class="px-btn px-btn-iron px-btn-sm footer-btn-gap" />
                     <ui:Button name="btn-settings-save" text="SAVE" class="px-btn px-btn-moss px-btn-sm" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- =========================================================
+             5. DELETE & 50% RIEL REFUND CONFIRMATION MODAL
+             ========================================================= -->
+        <ui:VisualElement name="delete-modal-backdrop" class="modal-backdrop hidden">
+            <ui:VisualElement class="wood-panel delete-modal">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label text="DEMOLISH BUILDING" class="modal-title" />
+                    <ui:Button name="btn-close-delete" class="modal-close-btn" tooltip="Cancel [ESC]">
+                        <ui:VisualElement class="icon-16 icon-close" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="inset-panel delete-preview-row">
+                    <ui:VisualElement class="delete-sprite-bay">
+                        <ui:VisualElement name="delete-sprite" class="delete-sprite" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="delete-info-col">
+                        <ui:Label name="delete-name" text="Stone Furnace" class="delete-name" />
+                        <ui:Label name="delete-coords" text="Grid (0, 0) • Original: 1,200 ៛" class="delete-coords" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="refund-strip">
+                    <ui:Label text="50% RIEL REFUND" class="refund-k" />
+                    <ui:VisualElement class="refund-v-wrap">
+                        <ui:VisualElement class="icon-18 icon-coin" picking-mode="Ignore" />
+                        <ui:Label name="delete-refund-label" text="+600 ៛" class="refund-v" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="delete-footer-row">
+                    <ui:Button name="btn-delete-cancel" text="CANCEL" class="px-btn px-btn-iron px-btn-sm delete-btn-half delete-btn-gap" />
+                    <ui:Button name="btn-delete-confirm" text="DEMOLISH" class="px-btn px-btn-danger px-btn-sm delete-btn-half" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- =========================================================
+             6. ACCOUNT SWITCHER / NEW ACCOUNT MODAL (AUTO-SAVED JSON)
+             ========================================================= -->
+        <ui:VisualElement name="account-modal-backdrop" class="modal-backdrop hidden">
+            <ui:VisualElement class="wood-panel account-modal">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label text="ACCOUNTS" class="modal-title" />
+                    <ui:Button name="btn-close-account" class="modal-close-btn" tooltip="Back [ESC]">
+                        <ui:VisualElement class="icon-16 icon-close" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="inset-bar account-info-bar">
+                    <ui:Label text="Every account auto-saves its own factory. Create a new account to start fresh." class="account-info-text" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="account-list-container" class="account-list" />
+
+                <ui:Label text="NEW ACCOUNT" class="section-heading account-new-heading" />
+                <ui:VisualElement class="account-create-row">
+                    <ui:TextField name="input-new-account" value="" max-length="20" class="px-text-field" />
+                    <ui:Button name="btn-create-account" text="+ CREATE" class="px-btn px-btn-moss px-btn-sm" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
