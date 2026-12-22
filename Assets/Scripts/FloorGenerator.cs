@@ -1,59 +1,64 @@
 using System;
-using UnityEditor.VersionControl;
 using UnityEngine;
 
 public class FloorGenerator : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private GameObject floorTile;
-    [SerializeField] public Vector3 center = new Vector3(0,0,0);
-    
-    [SerializeField] public int width = 15;
+    public const int FloorBodySortingOrder = -32000;
+    public const int FloorShadowSortingOrder = -32001;
 
+    [SerializeField] private GameObject floorTile;
+    [SerializeField] private Grid grid;
+    [SerializeField] public Vector3 center = Vector3.zero;
+    [SerializeField] public int width = 15;
     [SerializeField] public int height = 15;
 
-    readonly public double tileSize = 3;
+    public int MinX => -width / 2;
+    public int MaxX => MinX + width - 1;
+    public int MinY => -height / 2;
+    public int MaxY => MinY + height - 1;
 
-    void Start()
+    public bool IsInsideBounds(Vector2Int cell) =>
+        cell.x >= MinX && cell.x <= MaxX && cell.y >= MinY && cell.y <= MaxY;
+
+    public Vector2Int ClampToBounds(Vector2Int cell) =>
+        new Vector2Int(Mathf.Clamp(cell.x, MinX, MaxX), Mathf.Clamp(cell.y, MinY, MaxY));
+
+    private void Start()
     {
-        if(floorTile == null) throw new Exception("Floor Tile need to present in FloorGenerator");
+        if (floorTile == null)
+            throw new Exception("Floor Tile need to present in FloorGenerator");
+
+        if (grid == null)
+            grid = FindFirstObjectByType<Grid>();
+
+        if (grid == null)
+            throw new Exception("Grid reference is required in FloorGenerator");
+
         InitFloor();
     }
 
-    void InitFloor()
+    private void InitFloor()
     {
-        double diagonalLength = Math.Sqrt(width*width + height*height);
-        Vector3 tilePosition = new Vector3(0, (float)diagonalLength/2, 0);
-
-
-        for(int i = 0; i < height ; i++)
+        for (int x = MinX; x <= MaxX; x++)
         {
-            for(int j = 0; j < i + 1 ; j++)
+            for (int y = MinY; y <= MaxY; y++)
             {
-                Instantiate(floorTile, tilePosition, Quaternion.identity);
+                Vector3 tilePosition = grid.GetCellCenterWorld(new Vector3Int(x, y, 0)) + center;
+                tilePosition.z = 0f;
 
-                tilePosition.x += (float)tileSize;
+                GameObject tile = Instantiate(floorTile, tilePosition, Quaternion.identity, transform);
+                ApplyFloorSorting(tile);
             }
-            tilePosition.x -= (float)tileSize * (i + 1.5f);
-            tilePosition.y -= (float)tileSize/4;
-        }
-
-        for(int i = height - 1; i >= 0 ; i--)
-        {
-            for(int j = 0; j < i + 1 ; j++)
-            {
-                Instantiate(floorTile, tilePosition, Quaternion.identity);
-
-                tilePosition.x += (float)tileSize;
-            }
-            tilePosition.x -= (float)tileSize * (i + 0.5f);
-            tilePosition.y -= (float)tileSize/4;
         }
     }
 
-    // Update is called once per frame
-    void Update()
+    private static void ApplyFloorSorting(GameObject tile)
     {
-        
+        SpriteRenderer[] renderers = tile.GetComponentsInChildren<SpriteRenderer>(true);
+        foreach (SpriteRenderer sr in renderers)
+        {
+            bool isShadow = sr.gameObject.name.Contains("Shadow");
+            sr.sortingOrder = isShadow ? FloorShadowSortingOrder : FloorBodySortingOrder;
+        }
     }
 }
