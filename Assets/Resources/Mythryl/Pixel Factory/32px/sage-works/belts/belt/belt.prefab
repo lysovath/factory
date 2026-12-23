@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4068161895614263}
   - component: {fileID: 4300029969899380}
+  - component: {fileID: 8856499330753172903}
   m_Layer: 0
   m_Name: belt
   m_TagString: Untagged
@@ -56,6 +57,26 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &8856499330753172903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1058171457937587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0caddfcaeafd61ee284df5ff1f18b547, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Transport
+  buildingName: Conveyor Belt
+  buildCost: 10
+  maxOutput: 5
+  processTime: 1
+  inputDirs: 02000000
+  outputDirs: 00000000
+  filterItem: {fileID: 0}
+  moveCooldown: 0.25
 --- !u!1 &3793783419525348
 GameObject:
   m_ObjectHideFlags: 0

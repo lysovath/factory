@@ -1,11 +1,11 @@
 using UnityEngine;
 
-public abstract class Extraction : Building
+public class Extraction : Building
 {
-    protected abstract Item OutputItem { get; }
+    [SerializeField] protected Item outputItem;
 
-    // Check placement
-    public override bool CanBePlacedAt(Vector2Int gridPos) => OutputItem != null;
+    protected virtual Item OutputItem => outputItem;
+
 
     // Produce ore
     protected override void ProcessItem()
@@ -18,32 +18,13 @@ public abstract class Extraction : Building
         if (currentTime < cycleTime) return;
         currentTime %= cycleTime;
 
-        // Create and store ore
-        Item item = Instantiate(OutputItem, transform);
-        if (item != null) outputInventory.Enqueue(item);
+        outputInventory.Enqueue(OutputItem);
     }
 
     // Transfer ore
     protected override void TryPushOutput()
     {
-        if (GameManager.Instance == null) return;
-
-        Item item = outputInventory.Peek();
-        int count = outputInventory.Count;
+        if (GameManager.Instance == null || !HasOutput) return;
         base.TryPushOutput();
-
-        // Detach transferred ore
-        if (outputInventory.Count < count && item != null && item.transform.parent == transform)
-            item.transform.SetParent(null);
-    }
-
-    // Clean up remaining ore
-    public override void OnDemolish()
-    {
-        foreach (Item item in outputInventory)
-        {
-            if (item != null) Destroy(item.gameObject);
-        }
-        base.OnDemolish();
     }
 }
