@@ -1,77 +1,43 @@
 using System;
-using System.Globalization;
 
 namespace Factory.UI
 {
-    /// <summary>
-    /// Shared Cambodian Riel (៛) economy state for game UI.
-    /// Teammates working on the Economy / Selling system can update balance and income rate here,
-    /// and the HUD / Building Shop will refresh automatically.
-    /// </summary>
+    // Shared Cambodian Riel (៛) balance and 50% delete refund helper.
     public static class EconomyState
     {
-        public const string CurrencySymbol = "៛";
-        public const float DeleteRefundRatio = 0.5f;
+        public static long BalanceRiel { get; private set; } = 10000;
+        public static long IncomePerSecond { get; private set; } = 0;
 
-        private static long _balanceRiel = 10000;
-        private static long _incomePerSecondRiel = 0;
-        private static int _activeMachineCount = 0;
+        public static event Action OnChanged;
 
-        public static long BalanceRiel => _balanceRiel;
-        public static long IncomePerSecondRiel => _incomePerSecondRiel;
-        public static int ActiveMachineCount => _activeMachineCount;
+        public static bool CanAfford(long cost) => BalanceRiel >= cost;
 
-        public static event Action<long> OnBalanceChanged;
-        public static event Action<long> OnIncomeRateChanged;
-        public static event Action<int> OnMachineCountChanged;
-
-        public static void SetBalance(long newBalanceRiel)
+        public static bool TrySpend(long cost)
         {
-            long clamped = Math.Max(0, newBalanceRiel);
-            if (_balanceRiel == clamped) return;
-            _balanceRiel = clamped;
-            OnBalanceChanged?.Invoke(_balanceRiel);
+            if (cost <= 0) return true;
+            if (BalanceRiel < cost) return false;
+
+            BalanceRiel -= cost;
+            OnChanged?.Invoke();
+            return true;
         }
 
         public static void AddRiel(long amount)
         {
             if (amount <= 0) return;
-            SetBalance(_balanceRiel + amount);
-        }
-
-        public static bool CanAfford(long costRiel) => _balanceRiel >= costRiel;
-
-        public static bool TrySpend(long costRiel)
-        {
-            if (costRiel < 0 || _balanceRiel < costRiel) return false;
-            SetBalance(_balanceRiel - costRiel);
-            return true;
-        }
-
-        public static long CalculateDeleteRefund(long originalCostRiel)
-        {
-            return (long)Math.Round(originalCostRiel * DeleteRefundRatio, MidpointRounding.AwayFromZero);
+            BalanceRiel += amount;
+            OnChanged?.Invoke();
         }
 
         public static void SetIncomeRate(long rielPerSecond)
         {
-            long clamped = Math.Max(0, rielPerSecond);
-            if (_incomePerSecondRiel == clamped) return;
-            _incomePerSecondRiel = clamped;
-            OnIncomeRateChanged?.Invoke(_incomePerSecondRiel);
+            IncomePerSecond = Math.Max(0, rielPerSecond);
+            OnChanged?.Invoke();
         }
 
-        public static void SetActiveMachineCount(int count)
-        {
-            int clamped = Math.Max(0, count);
-            if (_activeMachineCount == clamped) return;
-            _activeMachineCount = clamped;
-            OnMachineCountChanged?.Invoke(_activeMachineCount);
-        }
+        // GDD rule: deleting a building refunds 50% of its cost.
+        public static long GetDeleteRefund(long originalCost) => originalCost / 2;
 
-        public static string FormatRiel(long amount)
-        {
-            return $"{amount.ToString("N0", CultureInfo.InvariantCulture)} {CurrencySymbol}";
-        }
+        public static string FormatRiel(long amount) => $"{amount:N0} ៛";
     }
 }
