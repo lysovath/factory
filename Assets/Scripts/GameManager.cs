@@ -108,11 +108,25 @@ public class GameManager : MonoBehaviour
         if (!CanPlaceBuilding(prefab, cell))
             return false;
 
+        if (!Factory.UI.EconomyState.TrySpend(prefab.BuildCost))
+            return false;
+
         Vector3 spawnPos = GridToWorldCenter(cell);
         Building newBuilding = Instantiate(prefab, spawnPos, Quaternion.identity);
 
         buildingGrid.Add(cell, newBuilding);
         newBuilding.Initialize(cell, dir);
+        return true;
+    }
+
+    public bool SellBuilding(Vector2Int cell)
+    {
+        if (!buildingGrid.TryGetValue(cell, out Building building))
+            return false;
+
+        long refund = Factory.UI.EconomyState.GetDeleteRefund(building.BuildCost);
+        RemoveBuilding(cell);
+        Factory.UI.EconomyState.AddRiel(refund);
         return true;
     }
 

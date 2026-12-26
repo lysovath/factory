@@ -251,8 +251,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43bb94e67fef78228a9dd08787e3e361, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Extraction
-  buildingName: 
-  buildCost: 10
+  buildingName: Iron Drill
+  buildCost: 200
   maxOutput: 5
   processTime: 1
-  outputItem: {fileID: 0}
+  outputItem: {fileID: 11400000, guid: c7678fd63b326b406a56b079c6043bf5, type: 2}

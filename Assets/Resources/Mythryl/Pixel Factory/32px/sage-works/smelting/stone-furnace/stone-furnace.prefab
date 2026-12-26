@@ -257,8 +257,8 @@ MonoBehaviour:
   processTime: 1
   maxInput: 5
   recipes:
-  - inputItem: {fileID: -4135571409979905408, guid: 8a86ca178cc322b53f8ddf476188ddb3, type: 3}
-    inputQuantity: 0
-    outputItem: {fileID: 517953700598017118, guid: eca7179354898d794179f683bf2487bf, type: 3}
-    outputQuantity: 0
-    processTime: 0
+  - inputItem: {fileID: 11400000, guid: c7678fd63b326b406a56b079c6043bf5, type: 2}
+    inputQuantity: 1
+    outputItem: {fileID: 11400000, guid: 15ac61ff22f3aabcf87cd0c4498182da, type: 2}
+    outputQuantity: 1
+    processTime: 1

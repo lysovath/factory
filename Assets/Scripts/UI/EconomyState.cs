@@ -5,7 +5,7 @@ namespace Factory.UI
     // Shared Cambodian Riel (៛) balance and 50% delete refund helper.
     public static class EconomyState
     {
-        public static long BalanceRiel { get; private set; } = 10000;
+        public static long BalanceRiel { get; private set; } = 200;
         public static long IncomePerSecond { get; private set; } = 0;
 
         public static event Action OnChanged;
