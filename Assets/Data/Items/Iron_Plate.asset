@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d75bf49eb01fc5f249571db6f6994920, type: 3}
   m_Name: Iron_Plate
   m_EditorClassIdentifier: Assembly-CSharp::Item
-  itemName: 
-  price: 0
-  icon: {fileID: 0}
-  prefab: {fileID: 0}
+  itemName: Iron Plate
+  price: 20
+  icon: {fileID: 3108405978585073, guid: 6beb20c67eb1cc2c0f2bf2b6cce73af2, type: 3}
+  prefab: {fileID: 965554877548561, guid: eca7179354898d794179f683bf2487bf, type: 3}
