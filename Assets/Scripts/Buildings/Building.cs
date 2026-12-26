@@ -15,6 +15,7 @@ public abstract class Building : MonoBehaviour
     [SerializeField] protected int buildCost = 10;
     [SerializeField] protected int maxOutput = 5;
     [SerializeField] protected float processTime = 1f;
+    [SerializeField] protected bool showDirectionArrows = true;
 
     protected Queue<Item> outputInventory = new Queue<Item>();
     protected float currentTime = 0f;
@@ -26,6 +27,7 @@ public abstract class Building : MonoBehaviour
     public Vector2Int GridPosition { get; private set; }
     public Direction FacingDirection { get; private set; }
     public int BuildCost => buildCost;
+    public bool ShowDirectionArrows => showDirectionArrows;
 
     public bool IsOutputFull => outputInventory.Count >= maxOutput;
     public bool HasOutput => outputInventory.Count > 0;
@@ -38,6 +40,8 @@ public abstract class Building : MonoBehaviour
         SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
         foreach (SpriteRenderer sr in renderers)
         {
+            if (DirectionIndicator.IsIndicatorObject(sr.gameObject)) continue;
+
             bool isShadow = sr.gameObject.name.Contains("Shadow");
             int targetOrder = isPreview
                 ? depthOrder + PreviewOrderOffset + (isShadow ? -1 : 0)
@@ -47,12 +51,51 @@ public abstract class Building : MonoBehaviour
         }
     }
 
+    public virtual void ApplyDirectionVisual(Direction direction)
+    {
+        Animator animator = GetComponent<Animator>();
+        if (animator == null || animator.runtimeAnimatorController == null || !animator.gameObject.activeInHierarchy)
+            return;
+
+        int angle = (((int)direction % 4) + 4) % 4 * 90;
+        int exactState = Animator.StringToHash($"turn_{angle}");
+        if (animator.HasState(0, exactState))
+        {
+            animator.Play(exactState, 0, 0f);
+            animator.Update(0f);
+            return;
+        }
+
+        int axisState = Animator.StringToHash($"turn_{angle % 180}");
+        if (animator.HasState(0, axisState))
+        {
+            animator.Play(axisState, 0, 0f);
+            animator.Update(0f);
+        }
+    }
+
     public virtual void Initialize(Vector2Int gridPos, Direction direction)
     {
         GridPosition = gridPos;
         FacingDirection = direction;
         UpdateSortingOrder(gridPos, isPreview: false);
+        ApplyDirectionVisual(direction);
     }
+
+    public virtual IReadOnlyList<Direction> GetWorldInputDirections(Direction facing) =>
+        System.Array.Empty<Direction>();
+
+    public virtual IReadOnlyList<Direction> GetWorldOutputDirections(Direction facing) =>
+        new[] { facing };
+
+    public static Vector2Int DirectionToOffset(Direction dir) => dir switch
+    {
+        Direction.N => Vector2Int.up,
+        Direction.E => Vector2Int.right,
+        Direction.S => Vector2Int.down,
+        Direction.W => Vector2Int.left,
+        _ => Vector2Int.zero
+    };
 
     protected virtual void Update()
     {
@@ -73,14 +116,7 @@ public abstract class Building : MonoBehaviour
         }
     }
 
-    public Vector2Int GetForwardOffset() => FacingDirection switch
-    {
-        Direction.N => Vector2Int.up,
-        Direction.E => Vector2Int.right,
-        Direction.S => Vector2Int.down,
-        Direction.W => Vector2Int.left,
-        _ => Vector2Int.zero
-    };
+    public Vector2Int GetForwardOffset() => DirectionToOffset(FacingDirection);
 
     public virtual bool CanBePlacedAt(Vector2Int gridPos) => true;
     public virtual void OnDemolish() => outputInventory.Clear();

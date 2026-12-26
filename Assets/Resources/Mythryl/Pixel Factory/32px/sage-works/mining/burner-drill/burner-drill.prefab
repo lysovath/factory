@@ -192,6 +192,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4462149090242261}
   - component: {fileID: 1598385255195082}
+  - component: {fileID: 8975375364139446854}
   m_Layer: 0
   m_Name: burner-drill
   m_TagString: Untagged
@@ -238,3 +239,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &8975375364139446854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4393545121817421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bb94e67fef78228a9dd08787e3e361, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Extraction
+  buildingName: Iron Drill
+  buildCost: 200
+  maxOutput: 5
+  processTime: 1
+  outputItem: {fileID: 11400000, guid: c7678fd63b326b406a56b079c6043bf5, type: 2}

@@ -79,6 +79,16 @@ public class ProcessBuilding : Building
         }
     }
 
+    public override IReadOnlyList<Direction> GetWorldInputDirections(Direction facing)
+    {
+        Direction[] inputs = new Direction[3];
+        for (int i = 0; i < 3; i++)
+        {
+            inputs[i] = (Direction)(((int)facing + i + 1) % 4);
+        }
+        return inputs;
+    }
+
     public override void OnDemolish()
     {
         base.OnDemolish();
