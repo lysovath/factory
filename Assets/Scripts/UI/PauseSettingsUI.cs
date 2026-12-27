@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,16 +15,16 @@ namespace Factory.UI
         [SerializeField] private Slider masterSlider;
         [SerializeField] private Slider bgmSlider;
         [SerializeField] private Slider sfxSlider;
-        [SerializeField] private Text masterPercentText;
-        [SerializeField] private Text bgmPercentText;
-        [SerializeField] private Text sfxPercentText;
+        [SerializeField] private TMP_Text masterPercentText;
+        [SerializeField] private TMP_Text bgmPercentText;
+        [SerializeField] private TMP_Text sfxPercentText;
         [SerializeField] private AudioSource bgmSource;
 
         [Header("Mute & Fullscreen")]
         [SerializeField] private Image muteIcon;
         [SerializeField] private Sprite soundOnSprite;
         [SerializeField] private Sprite soundOffSprite;
-        [SerializeField] private Text fullscreenText;
+        [SerializeField] private TMP_Text fullscreenText;
 
         private bool isMuted;
         private bool openedSettingsFromPause;

@@ -31,7 +31,9 @@ namespace Factory.UI
         private void Awake()
         {
             if (shopUI == null)
-                shopUI = GetComponentInParent<ShopUI>() ?? FindFirstObjectByType<ShopUI>();
+                shopUI = GetComponentInParent<ShopUI>();
+            if (shopUI == null)
+                shopUI = FindFirstObjectByType<ShopUI>();
             if (placementController == null)
                 placementController = FindFirstObjectByType<BuildingPlacementController>();
         }
@@ -86,6 +88,7 @@ namespace Factory.UI
                 {
                     Transform child = cardsContainer.GetChild(i);
                     if (child.gameObject == cardTemplate) continue;
+                    child.gameObject.SetActive(false);
                     Destroy(child.gameObject);
                 }
             }
@@ -131,6 +134,14 @@ namespace Factory.UI
 
                 fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                 fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            }
+
+            Canvas.ForceUpdateCanvases();
+
+            for (int i = 0; i < _spawnedCards.Count; i++)
+            {
+                if (_spawnedCards[i] != null && _spawnedCards[i].transform is RectTransform cardRect)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(cardRect);
             }
 
             if (cardsContainer is RectTransform cardsRect)

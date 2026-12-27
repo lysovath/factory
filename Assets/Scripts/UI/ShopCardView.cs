@@ -101,7 +101,10 @@ namespace Factory.UI
             if (iconImage == null) iconImage = FindChildComponent<Image>("Stage/Icon");
             if (nameText == null) nameText = FindChildComponent<TMP_Text>("Name");
             if (descText == null)
-                descText = FindChildComponent<TMP_Text>("Desc") ?? FindChildComponent<TMP_Text>("Description");
+            {
+                descText = FindChildComponent<TMP_Text>("Desc");
+                if (descText == null) descText = FindChildComponent<TMP_Text>("Description");
+            }
             if (priceText == null) priceText = FindChildComponent<TMP_Text>("Price");
             if (cardButton == null) cardButton = GetComponent<Button>();
             if (placeButton == null) placeButton = FindChildComponent<Button>("PlaceBtn");

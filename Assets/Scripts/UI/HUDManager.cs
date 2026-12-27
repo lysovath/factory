@@ -11,9 +11,9 @@ namespace Factory.UI
     public class HUDManager : MonoBehaviour
     {
         [Header("HUD Texts")]
-        [SerializeField] private Text balanceText;
-        [SerializeField] private Text incomeRateText;
-        [SerializeField] private Text zoomText;
+        [SerializeField] private TMP_Text balanceText;
+        [SerializeField] private TMP_Text incomeRateText;
+        [SerializeField] private TMP_Text zoomText;
 
         [Header("Placement Banner")]
         [SerializeField] private GameObject placementBanner;
