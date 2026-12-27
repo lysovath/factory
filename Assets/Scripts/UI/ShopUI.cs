@@ -1,5 +1,5 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Factory.UI
 {
@@ -9,7 +9,7 @@ namespace Factory.UI
     {
         [Header("Shop Panel")]
         [SerializeField] private GameObject shopPanel;
-        [SerializeField] private Text shopBalanceText;
+        [SerializeField] private TMP_Text shopBalanceText;
 
         [Header("Optional Category Tabs (Drag your card group GameObjects here)")]
         [SerializeField] private GameObject[] categoryGroups;
