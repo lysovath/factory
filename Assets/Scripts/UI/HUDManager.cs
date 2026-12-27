@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -16,7 +17,9 @@ namespace Factory.UI
 
         [Header("Placement Banner")]
         [SerializeField] private GameObject placementBanner;
-        [SerializeField] private Text placementNameText;
+        [SerializeField] private TMP_Text placementNameText;
+        [SerializeField] private TMP_Text placementHintsText;
+        [SerializeField] private bool autoResizeBanner = true;
 
         [Header("Connected Scripts")]
         [SerializeField] private ShopUI shopUI;
@@ -33,6 +36,8 @@ namespace Factory.UI
         private float baseOrthoSize = 5f;
         private float zoomPercent = 100f;
         private string lastBannerLabel;
+        private string lastBannerHints;
+        private RectTransform placementBannerRect;
         private Color balanceDefaultColor = Color.white;
         private float balanceFlashTimer;
 
@@ -47,6 +52,19 @@ namespace Factory.UI
 
             if (placementController == null)
                 placementController = FindFirstObjectByType<BuildingPlacementController>();
+
+            if (placementBanner != null)
+            {
+                placementBannerRect = placementBanner.GetComponent<RectTransform>();
+                if (autoResizeBanner && placementBannerRect != null)
+                {
+                    ContentSizeFitter fitter = placementBanner.GetComponent<ContentSizeFitter>();
+                    if (fitter == null)
+                        fitter = placementBanner.AddComponent<ContentSizeFitter>();
+                    fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+                }
+            }
         }
 
         private void Start()
@@ -79,7 +97,7 @@ namespace Factory.UI
         {
             balanceFlashTimer = BalanceFlashDuration;
             if (prefab != null)
-                SetPlacementLabel($"Not enough ៛ (need {EconomyState.FormatRiel(prefab.BuildCost)})");
+                SetPlacementBanner("NOT ENOUGH ៛", $"Need {EconomyState.FormatRiel(prefab.BuildCost)}  •  [RMB] Cancel");
         }
 
         private void Update()
@@ -91,15 +109,17 @@ namespace Factory.UI
 
                 if (placementController.IsSelling)
                 {
-                    SetPlacementLabel("Sell Mode (50% refund)");
+                    SetPlacementBanner("SELL MODE", "[LMB] Sell (50% refund)  •  [RMB] Exit");
                 }
                 else if (placementController.IsPlacing && placementController.SelectedPrefab != null)
                 {
                     Building prefab = placementController.SelectedPrefab;
-                    string label = placementController.CanAffordSelected
-                        ? $"{prefab.name} ({EconomyState.FormatRiel(prefab.BuildCost)})"
-                        : $"Not enough ៛ (need {EconomyState.FormatRiel(prefab.BuildCost)})";
-                    SetPlacementLabel(label);
+                    string costText = EconomyState.FormatRiel(prefab.BuildCost);
+
+                    if (placementController.CanAffordSelected)
+                        SetPlacementBanner(prefab.BuildingName.ToUpperInvariant(), $"{costText}  •  [LMB] Place  •  [R] Rotate  •  [RMB] Cancel");
+                    else
+                        SetPlacementBanner("NOT ENOUGH ៛", $"Need {costText}  •  [RMB] Cancel");
                 }
             }
 
@@ -164,9 +184,31 @@ namespace Factory.UI
 
         public void SetPlacementLabel(string buildingName)
         {
-            if (placementNameText == null || buildingName == lastBannerLabel) return;
-            lastBannerLabel = buildingName;
-            placementNameText.text = buildingName;
+            SetPlacementBanner(buildingName, lastBannerHints);
+        }
+
+        public void SetPlacementBanner(string title, string hints)
+        {
+            bool changed = false;
+
+            if (title != lastBannerLabel)
+            {
+                lastBannerLabel = title;
+                if (placementNameText != null) placementNameText.text = title;
+                changed = true;
+            }
+
+            if (hints != lastBannerHints)
+            {
+                lastBannerHints = hints;
+                if (placementHintsText != null) placementHintsText.text = hints;
+                changed = true;
+            }
+
+            if (changed && autoResizeBanner && placementBannerRect != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(placementBannerRect);
+            }
         }
 
         private void SetZoom(float newPercent)

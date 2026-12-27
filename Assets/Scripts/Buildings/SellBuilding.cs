@@ -66,6 +66,8 @@ public class SellBuilding : Building
 
     public override IReadOnlyList<Direction> GetWorldInputDirections(Direction facing) => AllDirections;
 
+    protected override string GetDefaultCategoryTag() => "SELLING";
+
     public override IReadOnlyList<Direction> GetWorldOutputDirections(Direction facing) =>
         System.Array.Empty<Direction>();
 

@@ -6,6 +6,8 @@ public class Extraction : Building
 
     protected virtual Item OutputItem => outputItem;
 
+    protected override string GetDefaultCategoryTag() => "MINING";
+
 
     // Produce ore
     protected override void ProcessItem()

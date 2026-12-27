@@ -27,6 +27,8 @@ public class Transport : Building
         _bodyRenderer = FindBodyRenderer(gameObject);
     }
 
+    protected override string GetDefaultCategoryTag() => "BELTS";
+
     protected override void Update()
     {
         _moveTimer += Time.deltaTime;

@@ -12,6 +12,9 @@ public enum Direction
 public abstract class Building : MonoBehaviour
 {
     [SerializeField] protected string buildingName;
+    [SerializeField, TextArea(2, 4)] protected string description;
+    [SerializeField] protected string categoryTag;
+    [SerializeField] protected Sprite icon;
     [SerializeField] protected int buildCost = 10;
     [SerializeField] protected int maxOutput = 5;
     [SerializeField] protected float processTime = 1f;
@@ -26,8 +29,29 @@ public abstract class Building : MonoBehaviour
 
     public Vector2Int GridPosition { get; private set; }
     public Direction FacingDirection { get; private set; }
+    public string BuildingName => string.IsNullOrEmpty(buildingName) ? name : buildingName;
+    public string Description => description;
+    public string CategoryTag => string.IsNullOrEmpty(categoryTag) ? GetDefaultCategoryTag() : categoryTag;
+    public Sprite Icon => icon != null ? icon : FindBodySprite();
     public int BuildCost => buildCost;
     public bool ShowDirectionArrows => showDirectionArrows;
+
+    protected virtual string GetDefaultCategoryTag() => "BUILDING";
+
+    private Sprite FindBodySprite()
+    {
+        Sprite fallback = null;
+        foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr == null || sr.sprite == null || DirectionIndicator.IsIndicatorObject(sr.gameObject))
+                continue;
+
+            if (sr.gameObject.name == "Body") return sr.sprite;
+            if (fallback == null && !sr.gameObject.name.Contains("Shadow"))
+                fallback = sr.sprite;
+        }
+        return fallback;
+    }
 
     public bool IsOutputFull => outputInventory.Count >= maxOutput;
     public bool HasOutput => outputInventory.Count > 0;
