@@ -20,11 +20,10 @@ namespace Factory.UI
         [SerializeField] private TMP_Text sfxPercentText;
         [SerializeField] private AudioSource bgmSource;
 
-        [Header("Mute & Fullscreen")]
+        [Header("Mute")]
         [SerializeField] private Image muteIcon;
         [SerializeField] private Sprite soundOnSprite;
         [SerializeField] private Sprite soundOffSprite;
-        [SerializeField] private TMP_Text fullscreenText;
 
         private bool isMuted;
         private bool openedSettingsFromPause;
@@ -78,13 +77,6 @@ namespace Factory.UI
             ApplyAudio();
         }
 
-        public void ToggleFullscreen()
-        {
-            Screen.fullScreen = !Screen.fullScreen;
-            if (fullscreenText != null)
-                fullscreenText.text = Screen.fullScreen ? "Borderless" : "Windowed";
-        }
-
         public void ApplyAudio()
         {
             float master = masterSlider != null ? masterSlider.value : 85f;
@@ -132,7 +124,6 @@ namespace Factory.UI
             if (masterSlider != null) masterSlider.value = PlayerPrefs.GetFloat("VolMaster", 85f);
             if (bgmSlider != null)    bgmSlider.value    = PlayerPrefs.GetFloat("VolBgm", 70f);
             if (sfxSlider != null)    sfxSlider.value    = PlayerPrefs.GetFloat("VolSfx", 80f);
-            if (fullscreenText != null) fullscreenText.text = Screen.fullScreen ? "Borderless" : "Windowed";
             ApplyAudio();
         }
     }
