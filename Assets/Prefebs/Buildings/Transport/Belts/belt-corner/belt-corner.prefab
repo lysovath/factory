@@ -101,6 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1148273847328415}
   - component: {fileID: 1351348192419244}
+  - component: {fileID: 1842536349608394927}
   m_Layer: 0
   m_Name: belt-corner
   m_TagString: Untagged
@@ -147,6 +148,36 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1842536349608394927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3056188198854379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0caddfcaeafd61ee284df5ff1f18b547, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Transport
+  buildingName: 
+  description: 
+  categoryTag: 
+  icon: {fileID: 0}
+  buildCost: 10
+  maxOutput: 5
+  processTime: 1
+  showDirectionArrows: 1
+  inputDirs: 02000000
+  outputDirs: 00000000
+  filterItem: {fileID: 0}
+  moveCooldown: 0.25
+  travelTime: 0.75
+  maxItemsOnBelt: 3
+  minSpacing: 0.33
+  itemSpawnPoint: {fileID: 0}
+  itemVisualOffset: {x: 0, y: 0, z: 0}
+  itemSortingOrderOffset: 2
 --- !u!1 &3654968267873020
 GameObject:
   m_ObjectHideFlags: 0
