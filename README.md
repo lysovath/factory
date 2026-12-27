@@ -43,10 +43,19 @@ Design an efficient production line using drills, conveyor belts, furnaces, and 
 
 ---
 
+### Download Built Game (Only for Windows)
+1. Go to our GitHub release
+2. Choose the version
+3. Download the zip file with the version on it (not source code)
+4. Unzip the file
+5. Run the game `.exe` (every other file from the zip must remain in the same folder)
+
+---
+
 ## Engine & Requirements
 * **Unity Version:** `Unity 6000.3.8f1` (Unity 6)
 * **Language:** C#
-
+* **Platform:** Windows (Standalone Build)
 ---
 
 ## Member Contributions
