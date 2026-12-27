@@ -229,6 +229,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SellBuilding
   buildingName: Selling Depot
+  description: This should be where your item line end. Sell your item here.
+  categoryTag: 
+  icon: {fileID: 0}
   buildCost: 50
   maxOutput: 5
   processTime: 1

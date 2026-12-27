@@ -23,6 +23,8 @@ public class ProcessBuilding : Building
     public bool IsInputFull => inputInventory.Count >= maxInput;
     public bool HasInput => inputInventory.Count > 0;
 
+    protected override string GetDefaultCategoryTag() => "SMELTING";
+
     protected void Awake()
     {
         foreach (Recipe recipe in recipes)

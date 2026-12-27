@@ -70,13 +70,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Transport
   buildingName: Conveyor Belt
+  description: This move item in a direction
+  categoryTag: 
+  icon: {fileID: 0}
   buildCost: 10
   maxOutput: 5
   processTime: 1
+  showDirectionArrows: 1
   inputDirs: 02000000
   outputDirs: 00000000
   filterItem: {fileID: 0}
   moveCooldown: 0.25
+  itemSpawnPoint: {fileID: 0}
+  itemVisualOffset: {x: 0, y: 0, z: 0}
+  itemSortingOrderOffset: 2
 --- !u!1 &3793783419525348
 GameObject:
   m_ObjectHideFlags: 0
