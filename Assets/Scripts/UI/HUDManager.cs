@@ -142,6 +142,8 @@ namespace Factory.UI
             {
                 if (shopUI != null && shopUI.IsOpen) shopUI.CloseShop();
                 else if (pauseSettingsUI != null && pauseSettingsUI.IsSettingsOpen) pauseSettingsUI.CloseSettings();
+                else if (pauseSettingsUI != null && pauseSettingsUI.IsTutorialOpen) pauseSettingsUI.CloseTutorial();
+                else if (pauseSettingsUI != null && pauseSettingsUI.IsCreditsOpen) pauseSettingsUI.CloseCredits();
                 else if (pauseSettingsUI != null && pauseSettingsUI.IsPauseOpen) pauseSettingsUI.ResumeGame();
                 else if (placementController != null && placementController.IsPlacing) placementController.CancelPlacement();
                 else if (placementController != null && placementController.IsSelling) placementController.ExitSellMode();
@@ -172,6 +174,8 @@ namespace Factory.UI
         public void OpenShop()        => shopUI?.OpenShop();
         public void OpenPause()       => pauseSettingsUI?.OpenPause();
         public void OpenSettings()    => pauseSettingsUI?.OpenSettings(fromPause: false);
+        public void OpenTutorial()    => pauseSettingsUI?.OpenTutorial();
+        public void OpenCredits()     => pauseSettingsUI?.OpenCredits();
         public void RotateBuilding()  => placementController?.RotateClockwise();
         public void CancelPlacement()
         {
