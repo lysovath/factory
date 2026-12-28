@@ -10,6 +10,9 @@ namespace Factory.UI
         [Header("Panels")]
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private GameObject tutorialPanel;
+        [SerializeField] private GameObject creditsPanel;
+        [SerializeField] private ScrollRect creditsScrollRect;
 
         [Header("Audio Sliders & Labels")]
         [SerializeField] private Slider masterSlider;
@@ -30,12 +33,16 @@ namespace Factory.UI
 
         public bool IsPauseOpen    => pausePanel != null && pausePanel.activeSelf;
         public bool IsSettingsOpen => settingsPanel != null && settingsPanel.activeSelf;
-        public bool IsAnyMenuOpen  => IsPauseOpen || IsSettingsOpen;
+        public bool IsTutorialOpen => tutorialPanel != null && tutorialPanel.activeSelf;
+        public bool IsCreditsOpen  => creditsPanel != null && creditsPanel.activeSelf;
+        public bool IsAnyMenuOpen  => IsPauseOpen || IsSettingsOpen || IsTutorialOpen || IsCreditsOpen;
 
         private void Start()
         {
             if (pausePanel != null) pausePanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (tutorialPanel != null) tutorialPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(false);
 
             LoadSettings();
         }
@@ -43,6 +50,8 @@ namespace Factory.UI
         public void OpenPause()
         {
             if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (tutorialPanel != null) tutorialPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(true);
             Time.timeScale = 0f;
         }
@@ -51,6 +60,8 @@ namespace Factory.UI
         {
             if (pausePanel != null) pausePanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (tutorialPanel != null) tutorialPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(false);
             Time.timeScale = 1f;
         }
 
@@ -58,6 +69,8 @@ namespace Factory.UI
         {
             openedSettingsFromPause = fromPause;
             if (pausePanel != null) pausePanel.SetActive(false);
+            if (tutorialPanel != null) tutorialPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(true);
         }
 
@@ -67,6 +80,41 @@ namespace Factory.UI
         {
             if (settingsPanel != null) settingsPanel.SetActive(false);
             if (openedSettingsFromPause) OpenPause();
+        }
+
+        public void OpenTutorial()
+        {
+            if (pausePanel != null) pausePanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(false);
+            if (tutorialPanel != null) tutorialPanel.SetActive(true);
+            Time.timeScale = 0f;
+        }
+
+        public void CloseTutorial()
+        {
+            if (tutorialPanel != null) tutorialPanel.SetActive(false);
+            OpenPause();
+        }
+
+        public void OpenCredits()
+        {
+            if (pausePanel != null) pausePanel.SetActive(false);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (tutorialPanel != null) tutorialPanel.SetActive(false);
+            if (creditsPanel != null) creditsPanel.SetActive(true);
+            if (creditsScrollRect != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                creditsScrollRect.verticalNormalizedPosition = 1f;
+            }
+            Time.timeScale = 0f;
+        }
+
+        public void CloseCredits()
+        {
+            if (creditsPanel != null) creditsPanel.SetActive(false);
+            OpenPause();
         }
 
         public void ToggleMute()

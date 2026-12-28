@@ -34,6 +34,12 @@ public class MapCamera : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+        {
+            isDragging = false;
+            return;
+        }
+
         HandleKeyboard();
 
         if (Input.touchCount > 0)
