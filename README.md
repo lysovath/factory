@@ -72,6 +72,12 @@ Design an efficient production line using drills, conveyor belts, furnaces, and 
   * Added custom building/item sprites and prefabs (`Iron`, `Copper`, `Silver`, and `Gold` drills, ores, ingots, furnace, and belt variants) and adjusted sprite pivots and ingot scales.
 * **AI Usage:** Used AI assistance for planning the `ScriptableObject` item and `Building Attribute` architecture, dynamic shop card generation, and debugging UI/prefab issues.
 
+### Linh Rath Henry
+* **Resource Extraction (`Extraction`):** Implemented the base `Extraction` building class (`Assets/Scripts/Buildings/Extraction.cs`) handling timed ore production cycles (`processTime`), output capacity checks, and pushing extracted ores forward onto belts.
+* **Conveyor Belt Mergers (T-Merger & Cross-Merger):**
+  * Created 32×32 pixel isometric sprite frames matching the existing conveyor belt style: 4-way animated T-Merger (`turn_0`, `turn_90`, `turn_180`, `turn_270`) and animated Cross-Merger.
+  * Configured `t_junction.prefab` (`[S, E] -> [N]`) and `cross_junction.prefab` (`[S, E, W] -> [N]`) under `Assets/Prefebs/Buildings/Transport/Belts/` (`belt-t-merger/` and `belt-cross-merger/`) using the `Root (Animator + Transport) -> Body (SpriteRenderer)` structure, with 4-frame animation loops and Animator controllers, verified in Play Mode with live ore merging.
+
 ---
 
 ## Reference & Credit
