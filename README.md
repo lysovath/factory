@@ -87,4 +87,4 @@ Design an efficient production line using drills, conveyor belts, furnaces, and 
 ---
 
 ## Video GamePlay
-Gameplay: (Add link here)
+Gameplay: [Demo Gameplay](https://drive.google.com/file/d/1jjzC9VlQLq2_yq53sqY0hzMH7aOu8RzX/view?usp=sharing)
