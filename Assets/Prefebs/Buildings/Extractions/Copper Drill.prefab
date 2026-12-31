@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8177654922490221030}
   - component: {fileID: 4884232686927229124}
+  - component: {fileID: 7192837465102938472}
   m_Layer: 0
   m_Name: Copper Drill
   m_TagString: Untagged
@@ -145,3 +146,41 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &7192837465102938472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4511058482060749423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e54c219a7d34f68b92e1c40d7a5f382, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DrillVisuals
+  chugFrequency: 2.2
+  squashAmount: 0.02
+  verticalHop: 0.003
+  horizontalRumble: 0.0015
+  windUpDownSpeed: 5
+  popDuration: 0.22
+  popScaleAmount: 0.05
+  enableSmoke: 1
+  smokeLocalOffset: {x: 0.05, y: 0.59}
+  smokeScale: 1
+  smokeFps: 10
+  smokeSpawnInterval: 0.65
+  smokeAlpha: 0.95
+  smokeFrames:
+  - {fileID: 309699763904944, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 307900155830301, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 306100614866134, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 304301006791491, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 316898061982564, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 315098453907921, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 313298912943754, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 311499304869111, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 324096628502088, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 322297020427445, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 4338134000117061, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}
+  - {fileID: 4339933608191704, guid: a46df99cd7bb47aea7338bacb16e03d0, type: 3}

@@ -43,7 +43,7 @@ public abstract class Building : MonoBehaviour
         Sprite fallback = null;
         foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
         {
-            if (sr == null || sr.sprite == null || DirectionIndicator.IsIndicatorObject(sr.gameObject))
+            if (sr == null || sr.sprite == null || DirectionIndicator.IsIndicatorObject(sr.gameObject) || DrillVisuals.IsSmokeObject(sr.gameObject))
                 continue;
 
             if (sr.gameObject.name == "Body") return sr.sprite;
@@ -64,7 +64,7 @@ public abstract class Building : MonoBehaviour
         SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
         foreach (SpriteRenderer sr in renderers)
         {
-            if (DirectionIndicator.IsIndicatorObject(sr.gameObject)) continue;
+            if (DirectionIndicator.IsIndicatorObject(sr.gameObject) || DrillVisuals.IsSmokeObject(sr.gameObject)) continue;
 
             bool isShadow = sr.gameObject.name.Contains("Shadow");
             int targetOrder = isPreview

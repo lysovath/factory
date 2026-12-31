@@ -111,6 +111,11 @@ namespace Factory.UI
                 {
                     SetPlacementBanner("SELL MODE", "[LMB] Sell (50% refund)  •  [RMB] Exit");
                 }
+                else if (placementController.IsRelocating && placementController.ActivePlacementBuilding != null)
+                {
+                    Building moving = placementController.ActivePlacementBuilding;
+                    SetPlacementBanner($"MOVE {moving.BuildingName.ToUpperInvariant()}", "[LMB] Place  •  [R] Rotate  •  [RMB] Cancel");
+                }
                 else if (placementController.IsPlacing && placementController.SelectedPrefab != null)
                 {
                     Building prefab = placementController.SelectedPrefab;

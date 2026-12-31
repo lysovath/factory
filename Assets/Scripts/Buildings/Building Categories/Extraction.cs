@@ -1,10 +1,15 @@
+using System;
 using UnityEngine;
 
 public class Extraction : Building
 {
     [SerializeField] protected Item outputItem;
 
+    public event Action OnItemExtracted;
+
     protected virtual Item OutputItem => outputItem;
+
+    public bool IsMining => enabled && !IsOutputFull && OutputItem != null;
 
     protected override string GetDefaultCategoryTag() => "MINING";
 
@@ -21,6 +26,7 @@ public class Extraction : Building
         currentTime %= cycleTime;
 
         outputInventory.Enqueue(OutputItem);
+        OnItemExtracted?.Invoke();
     }
 
     // Transfer ore
