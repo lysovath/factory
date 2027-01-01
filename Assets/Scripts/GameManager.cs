@@ -119,6 +119,28 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    public bool DetachBuilding(Vector2Int cell, out Building building)
+    {
+        if (!buildingGrid.TryGetValue(cell, out building) || building == null)
+            return false;
+
+        buildingGrid.Remove(cell);
+        building.OnDemolish();
+        return true;
+    }
+
+    public bool PlaceExistingBuilding(Building building, Vector2Int cell, Direction dir)
+    {
+        if (building == null || !CanPlaceBuilding(building, cell))
+            return false;
+
+        building.transform.position = GridToWorldCenter(cell);
+        building.enabled = true;
+        buildingGrid.Add(cell, building);
+        building.Initialize(cell, dir);
+        return true;
+    }
+
     public bool SellBuilding(Vector2Int cell)
     {
         if (!buildingGrid.TryGetValue(cell, out Building building))
